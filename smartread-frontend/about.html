@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en" data-text-size="md">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#130e0a">
+  <meta name="description" content="About SmartRead AI: purpose, features, languages, how it works, accessibility benefits, hardware requirements and limitations.">
+  <title>About · SmartRead AI</title>
+  <link rel="icon" type="image/svg+xml" href="assets/images/logo.svg?v=6">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Sans+Malayalam:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/main.css?v=6">
+  <link rel="stylesheet" href="css/responsive.css?v=6">
+  <script src="assets/icons/lucide.min.js?v=6" defer></script>
+  <script src="js/app.js?v=6" defer></script>
+  <script src="js/navigation.js?v=6" defer></script>
+</head>
+<body data-page="about" data-auth="required">
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <div class="app-shell">
+    <!-- ============ Sidebar ============ -->
+    <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+      <div class="sidebar__brand">
+        <a class="brand" href="dashboard.html" aria-label="SmartRead AI dashboard">
+          <img class="brand__logo" src="assets/images/logo.svg?v=6" alt="">
+          <span class="brand__name">SmartRead AI<small>Reading assistant</small></span>
+        </a>
+      </div>
+
+      <p class="sidebar__label">Workspace</p>
+      <nav class="sidebar__nav" aria-label="Primary navigation">
+        <a class="nav-item" href="dashboard.html"><i data-lucide="layout-dashboard"></i><span>Dashboard</span></a>
+        <a class="nav-item" href="about.html" aria-current="page"><i data-lucide="info"></i><span>About</span></a>
+        <a class="nav-item" href="faq.html"><i data-lucide="circle-help"></i><span>FAQ</span></a>
+        <a class="nav-item" href="settings.html"><i data-lucide="settings"></i><span>Settings</span></a>
+        <button type="button" class="nav-item" data-action="profile"><i data-lucide="user-round"></i><span>User Profile</span></button>
+      </nav>
+      <div class="sidebar__divider"></div>
+      <button type="button" class="nav-item nav-item--logout" data-action="logout"><i data-lucide="log-out"></i><span>Logout</span></button>
+
+      <div class="sidebar__spacer"></div>
+
+      <div class="sidebar__footer">
+        <div class="sidebar__tip">
+          <strong><i data-lucide="flask-conical"></i>Demo mode</strong>
+          OCR, page detection and chat replies are simulated. Camera and speech use real browser features when available.
+        </div>
+        <button type="button" class="sidebar-profile" data-action="profile" aria-label="Open user profile">
+          <span class="avatar" data-user-initial aria-hidden="true">G</span>
+          <span class="sidebar-profile__meta">
+            <span class="sidebar-profile__name" data-user-name>Guest Reader</span>
+            <span class="sidebar-profile__role" data-user-role>Guest session</span>
+          </span>
+          <i data-lucide="chevron-right"></i>
+        </button>
+      </div>
+    </aside>
+    <div class="sidebar-backdrop" id="sidebarBackdrop" aria-hidden="true"></div>
+
+    <div class="app-main">
+      <!-- ============ Mobile top nav ============ -->
+      <header class="topbar">
+        <div class="topbar__left">
+          <button type="button" class="btn btn--ghost btn--icon" data-action="sidebar-toggle" aria-label="Open navigation menu" aria-controls="sidebar" aria-expanded="false">
+            <i data-lucide="menu"></i>
+          </button>
+          <a class="brand" href="dashboard.html" aria-label="SmartRead AI dashboard">
+            <img class="brand__logo" src="assets/images/logo.svg?v=6" alt="">
+            <span class="brand__name">SmartRead AI</span>
+          </a>
+        </div>
+        <button type="button" class="topbar__avatar" data-action="profile" aria-label="Open user profile">
+          <span class="avatar" data-user-initial aria-hidden="true">G</span>
+        </button>
+      </header>
+
+      <!-- ============ Main ============ -->
+      <main class="page page--narrow page-enter" id="main">
+        <header class="page-head">
+          <div>
+            <span class="eyebrow"><i data-lucide="book-open"></i>About the project</span>
+            <h1 class="page-title">Reading should not stop at the printed page</h1>
+            <p class="page-subtitle">SmartRead AI is a frontend-only demo of a multilingual reading assistant. It shows how a camera, page detection, text extraction and read-aloud audio can work together for Malayalam, English and Hindi.</p>
+          </div>
+        </header>
+
+        <!-- Introduction -->
+        <section class="about-hero" aria-labelledby="introTitle">
+          <div class="prose">
+            <h2 class="section-title" id="introTitle" style="margin-bottom: 12px;">Introduction</h2>
+            <p>Many of the ideas in a book are locked behind small print, tired eyes or unfamiliar scripts. SmartRead AI explores a simple answer: point a device at a page, let it find the text, and listen while your eyes follow along.</p>
+            <p>This project is a <strong>frontend prototype</strong>. It uses only HTML, CSS and vanilla JavaScript, with Lucide icons and Google Fonts. There is no backend, database or login server. Demo pages stand in for a real OCR engine, and every simulated part of the interface says so.</p>
+            <div class="pillars" aria-label="Project highlights">
+              <span class="chip chip--ready">Frontend only</span>
+              <span class="chip chip--ready">3 languages</span>
+              <span class="chip chip--ready">Keyboard friendly</span>
+              <span class="chip chip--ready">Works without a camera</span>
+              <span class="chip chip--ready">LocalStorage prefs</span>
+            </div>
+          </div>
+          <figure class="about-hero__visual">
+            <img src="assets/images/camera-reading.svg?v=6" alt="Illustration of a camera scanning an open book and turning the text into audio." width="560" height="380">
+          </figure>
+        </section>
+
+        <!-- Purpose -->
+        <section class="about-section" id="purpose" aria-labelledby="purposeTitle">
+          <div class="about-section__head">
+            <span class="about-section__num" aria-hidden="true">01</span>
+            <h2 id="purposeTitle">Purpose</h2>
+          </div>
+          <div class="info-columns">
+            <div class="card info-card">
+              <h3><i data-lucide="target"></i>Why it exists</h3>
+              <div class="prose">
+                <p>Reading is tiring for many people: students with heavy study loads, older readers, people learning a new language, and readers with low vision or dyslexia. Listening to the same page can reduce effort and keep attention on the meaning.</p>
+                <p>SmartRead AI demonstrates that experience in the browser. It is a learning prototype, not a finished product.</p>
+              </div>
+            </div>
+            <div class="card info-card">
+              <h3><i data-lucide="users"></i>Who it is for</h3>
+              <ul class="check-list">
+                <li><i data-lucide="check"></i><span><strong>Students</strong> who want to listen while following the lines.</span></li>
+                <li><i data-lucide="check"></i><span><strong>Older readers</strong> who want to rest their eyes and still finish a chapter.</span></li>
+                <li><i data-lucide="check"></i><span><strong>Language learners</strong> who want to hear how Malayalam, English or Hindi words are pronounced.</span></li>
+                <li><i data-lucide="check"></i><span><strong>Product teams</strong> who want a clear reference for a reading-assistant interface.</span></li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- Features -->
+        <section class="about-section" id="features" aria-labelledby="featuresTitle">
+          <div class="about-section__head">
+            <span class="about-section__num" aria-hidden="true">02</span>
+            <h2 id="featuresTitle">Features</h2>
+          </div>
+          <div class="feature-grid">
+            <article class="card feature-card">
+              <span class="feature-card__icon"><i data-lucide="video"></i></span>
+              <h3>Live Reading</h3>
+              <p>A camera preview with a page boundary, LIVE badge, fullscreen and refresh. A clear workflow tracks detection, stability, extraction, verification, reading and the next page.</p>
+            </article>
+            <article class="card feature-card">
+              <span class="feature-card__icon"><i data-lucide="file-up"></i></span>
+              <h3>Upload &amp; paste text</h3>
+              <p>Drag in a TXT or MD file, or paste up to 12,000 characters. Preview the text and convert it to an estimated read-aloud track. PDF and DOCX are marked as planned.</p>
+            </article>
+            <article class="card feature-card">
+              <span class="feature-card__icon"><i data-lucide="image"></i></span>
+              <h3>Photo with simulated OCR</h3>
+              <p>Add a page photo, preview or replace it, then run the simulated OCR. The result marks low-confidence words and can be read aloud.</p>
+            </article>
+            <article class="card feature-card">
+              <span class="feature-card__icon"><i data-lucide="languages"></i></span>
+              <h3>Three languages</h3>
+              <p>English, Malayalam and Hindi demo passages with suitable typefaces. The language selector updates the text, font and speech language.</p>
+            </article>
+            <article class="card feature-card">
+              <span class="feature-card__icon"><i data-lucide="headphones"></i></span>
+              <h3>Read-aloud controls</h3>
+              <p>Previous, Play, Pause, Resume, Next and Stop, with speed and volume controls. Uses the Web Speech API when a matching voice is installed.</p>
+            </article>
+            <article class="card feature-card">
+              <span class="feature-card__icon"><i data-lucide="sliders-horizontal"></i></span>
+              <h3>Settings &amp; helper chat</h3>
+              <p>Preferences for voice, speed, volume, camera and display are saved in this browser. A friendly multicolour helper answers common questions with local keyword replies.</p>
+            </article>
+          </div>
+        </section>
+
+        <!-- Languages -->
+        <section class="about-section" id="languages" aria-labelledby="languagesTitle">
+          <div class="about-section__head">
+            <span class="about-section__num" aria-hidden="true">03</span>
+            <h2 id="languagesTitle">Languages</h2>
+          </div>
+          <div class="language-grid">
+            <article class="card language-card">
+              <p class="language-card__native">English</p>
+              <p class="language-card__name">English · en-IN</p>
+              <p class="language-card__sample">“Reading aloud changes the way we meet a book.”</p>
+              <div class="language-card__meta">
+                <span class="chip">Plus Jakarta Sans</span>
+                <span class="chip chip--ready">Left to right</span>
+              </div>
+            </article>
+            <article class="card language-card">
+              <p class="language-card__native lang-ml">മലയാളം</p>
+              <p class="language-card__name">Malayalam · ml-IN</p>
+              <p class="language-card__sample lang-ml">“ഉറക്കെ വായിക്കുമ്പോൾ നമ്മൾ ഓരോ വാക്യത്തിലും അൽപം നിർത്തുന്നു.”</p>
+              <div class="language-card__meta">
+                <span class="chip">Noto Sans Malayalam</span>
+                <span class="chip chip--planned">Voice depends on device</span>
+              </div>
+            </article>
+            <article class="card language-card">
+              <p class="language-card__native lang-hi">हिन्दी</p>
+              <p class="language-card__name">Hindi · hi-IN</p>
+              <p class="language-card__sample lang-hi">“ज़ोर से पढ़ने पर हम हर वाक्य पर थोड़ा रुकते हैं।”</p>
+              <div class="language-card__meta">
+                <span class="chip">Noto Sans Devanagari</span>
+                <span class="chip chip--planned">Voice depends on device</span>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- How it works -->
+        <section class="about-section" id="how" aria-labelledby="howTitle">
+          <div class="about-section__head">
+            <span class="about-section__num" aria-hidden="true">04</span>
+            <h2 id="howTitle">How it works</h2>
+          </div>
+          <ol class="steps-flow">
+            <li class="step-card">
+              <span class="step-card__num" aria-hidden="true">1</span>
+              <h3>Detect the page</h3>
+              <p>A page outline appears over the camera preview or the simulated page.</p>
+            </li>
+            <li class="step-card">
+              <span class="step-card__num" aria-hidden="true">2</span>
+              <h3>Wait for stability</h3>
+              <p>The timer counts from 0.0s to 5.0s while motion stays low.</p>
+            </li>
+            <li class="step-card">
+              <span class="step-card__num" aria-hidden="true">3</span>
+              <h3>Extract the text</h3>
+              <p>Simulated OCR fills the Current tab with demo text for the chosen language.</p>
+            </li>
+            <li class="step-card">
+              <span class="step-card__num" aria-hidden="true">4</span>
+              <h3>Verify and mark</h3>
+              <p>Low-confidence words are highlighted and unreadable sections get a clear warning.</p>
+            </li>
+            <li class="step-card">
+              <span class="step-card__num" aria-hidden="true">5</span>
+              <h3>Read and turn the page</h3>
+              <p>Audio starts. At the end the app waits for the next page and skips duplicates.</p>
+            </li>
+          </ol>
+          <div class="inline-alert inline-alert--warning" style="margin-top: 16px;" role="note">
+            <i data-lucide="flask-conical"></i>
+            <div><strong>In this demo:</strong> steps 1–4 for page content are simulated. Camera video and speech are real browser features when available, but the app does not really recognize the words printed in your book.</div>
+          </div>
+        </section>
+
+        <!-- Accessibility -->
+        <section class="about-section" id="accessibility" aria-labelledby="accessibilityTitle">
+          <div class="about-section__head">
+            <span class="about-section__num" aria-hidden="true">05</span>
+            <h2 id="accessibilityTitle">Accessibility benefits</h2>
+          </div>
+          <div class="info-columns">
+            <div class="card info-card">
+              <h3><i data-lucide="accessibility"></i>How it can help</h3>
+              <ul class="check-list">
+                <li><i data-lucide="check"></i><span><strong>Dual-channel reading.</strong> Hear a sentence while you follow it with your eyes or a finger.</span></li>
+                <li><i data-lucide="check"></i><span><strong>Less visual strain.</strong> Rest tired eyes without stopping the chapter.</span></li>
+                <li><i data-lucide="check"></i><span><strong>Pronunciation support.</strong> Hear unfamiliar words in Malayalam, English or Hindi.</span></li>
+                <li><i data-lucide="check"></i><span><strong>Adjustable text.</strong> Small, medium and large reading text, plus an option to remove uncertain-word highlights.</span></li>
+              </ul>
+            </div>
+            <div class="card info-card">
+              <h3><i data-lucide="keyboard"></i>Built into the interface</h3>
+              <ul class="check-list">
+                <li><i data-lucide="check"></i><span><strong>Keyboard navigation.</strong> Visible focus rings, tab lists with arrow keys, and a skip link on every page.</span></li>
+                <li><i data-lucide="check"></i><span><strong>Screen-reader labels.</strong> Form labels, ARIA live regions for status, and labelled icon buttons.</span></li>
+                <li><i data-lucide="check"></i><span><strong>Reduced motion.</strong> Page fades, scanning and blinking effects are reduced when requested by the system or in Settings.</span></li>
+                <li><i data-lucide="check"></i><span><strong>Touch-friendly controls.</strong> Large transport buttons on small screens and a camera preview that stays first.</span></li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- Hardware requirements -->
+        <section class="about-section" id="hardware" aria-labelledby="hardwareTitle">
+          <div class="about-section__head">
+            <span class="about-section__num" aria-hidden="true">06</span>
+            <h2 id="hardwareTitle">Hardware requirements</h2>
+          </div>
+          <div class="info-columns">
+            <div class="card info-card">
+              <h3><i data-lucide="monitor-smartphone"></i>What you need</h3>
+              <ul class="check-list">
+                <li><i data-lucide="check"></i><span><strong>A modern browser</strong> with JavaScript enabled: a recent Chrome, Edge, Firefox or Safari.</span></li>
+                <li><i data-lucide="check"></i><span><strong>A camera (optional).</strong> Without one, Live Reading uses the simulated page preview.</span></li>
+                <li><i data-lucide="check"></i><span><strong>Speakers or headphones</strong> for read-aloud audio. No microphone is needed.</span></li>
+                <li><i data-lucide="check"></i><span><strong>System voices</strong> for real speech. Malayalam and Hindi voices are not installed on every device.</span></li>
+                <li><i data-lucide="check"></i><span><strong>Internet for fonts only.</strong> Google Fonts load online; system fallback fonts are used if they fail.</span></li>
+              </ul>
+            </div>
+            <div class="card info-card">
+              <h3><i data-lucide="sun"></i>For the best camera results</h3>
+              <ul class="check-list">
+                <li><i data-lucide="check"></i><span><strong>Even light.</strong> Avoid hard shadows across the page.</span></li>
+                <li><i data-lucide="check"></i><span><strong>A steady view.</strong> Hold the phone or camera still so the 5-second timer can finish.</span></li>
+                <li><i data-lucide="check"></i><span><strong>One page at a time.</strong> Fit the whole page inside the overlay corners.</span></li>
+                <li><i data-lucide="check"></i><span><strong>Printed text.</strong> Clear type is easier than handwriting or decorative fonts.</span></li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- Limitations -->
+        <section class="about-section" id="limitations" aria-labelledby="limitationsTitle">
+          <div class="about-section__head">
+            <span class="about-section__num" aria-hidden="true">07</span>
+            <h2 id="limitationsTitle">Limitations</h2>
+          </div>
+          <div class="card info-card">
+            <h3><i data-lucide="triangle-alert"></i>What this demo does not do</h3>
+            <ul class="check-list check-list--warn">
+              <li><i data-lucide="triangle-alert"></i><span><strong>OCR is simulated.</strong> The app does not actually read the words in a photo or camera image. No accuracy is measured.</span></li>
+              <li><i data-lucide="triangle-alert"></i><span><strong>Page detection and duplicate checks are simulated.</strong> They always follow the demo script instead of analysing real video.</span></li>
+              <li><i data-lucide="triangle-alert"></i><span><strong>Handwriting is not supported.</strong> Neither the simulated OCR nor the planned OCR can promise to read cursive or handwritten notes.</span></li>
+              <li><i data-lucide="triangle-alert"></i><span><strong>PDF and DOCX are planned.</strong> Only TXT, MD and pasted text are converted in this version.</span></li>
+              <li><i data-lucide="triangle-alert"></i><span><strong>No real accounts or cloud sync.</strong> Login, signup and guest access are demo screens. Preferences stay in this browser.</span></li>
+              <li><i data-lucide="triangle-alert"></i><span><strong>Speech depends on the device.</strong> If no matching voice is installed, audio uses a labelled simulated timer and no sound is produced.</span></li>
+              <li><i data-lucide="triangle-alert"></i><span><strong>Not a certified accessibility tool.</strong> The interface follows good practices, but it has not been formally audited or tested with every assistive technology.</span></li>
+              <li><i data-lucide="triangle-alert"></i><span><strong>The helper chat is not AI.</strong> It gives fixed replies from local keyword rules and cannot answer open-ended questions.</span></li>
+            </ul>
+          </div>
+        </section>
+      </main>
+
+      <footer class="app-footer">
+        <span>SmartRead AI · Frontend demo</span>
+        <span>No server, database or AI service is connected.</span>
+      </footer>
+    </div>
+  </div>
+
+  <noscript>
+    <p style="text-align:center; padding:24px;">JavaScript is needed to use SmartRead AI.</p>
+  </noscript>
+</body>
+</html>

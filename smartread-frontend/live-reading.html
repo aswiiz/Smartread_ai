@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en" data-text-size="md">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#130e0a">
+  <meta name="description" content="Live Reading: camera preview, page stability timer, simulated OCR, extracted text and audio controls.">
+  <title>Live Reading · SmartRead AI</title>
+  <link rel="icon" type="image/svg+xml" href="assets/images/logo.svg?v=6">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Sans+Malayalam:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/main.css?v=6">
+  <link rel="stylesheet" href="css/live-reading.css?v=6">
+  <link rel="stylesheet" href="css/responsive.css?v=6">
+  <script src="assets/icons/lucide.min.js?v=6" defer></script>
+  <script src="js/app.js?v=6" defer></script>
+  <script src="js/navigation.js?v=6" defer></script>
+  <script src="js/camera.js?v=6" defer></script>
+  <script src="js/reading.js?v=6" defer></script>
+</head>
+<body class="live-page" data-page="live" data-auth="required">
+  <a class="skip-link" href="#main">Skip to reading controls</a>
+
+  <!-- ============ Header ============ -->
+  <header class="live-header">
+    <div class="live-header__left">
+      <a class="brand" href="dashboard.html" aria-label="SmartRead AI dashboard">
+        <img class="brand__logo" src="assets/images/logo.svg?v=6" alt="">
+        <span class="brand__name">SmartRead AI<small>Live Reading</small></span>
+      </a>
+      <span class="live-header__divider" aria-hidden="true"></span>
+      <h1 class="live-header__title">Live Reading</h1>
+    </div>
+    <div class="live-header__right">
+      <div class="conn-indicator" id="connIndicator" data-state="connecting" role="status" aria-live="polite">
+        <span class="conn-dot" aria-hidden="true"></span>
+        <span id="connLabel">Connecting…</span>
+      </div>
+      <a class="btn btn--secondary btn--sm" href="dashboard.html" aria-label="Back to dashboard">
+        <i data-lucide="arrow-left"></i><span class="live-header__back-label">Back</span>
+      </a>
+    </div>
+  </header>
+
+  <!-- ============ Main ============ -->
+  <main class="live-layout page-enter" id="main">
+    <!-- ===== Camera preview ===== -->
+    <section class="camera-shell" id="cameraShell" aria-label="Camera preview and page overlay">
+      <div class="camera-stage" id="cameraStage" data-view="simulated" data-waiting="false">
+        <video id="cameraVideo" autoplay playsinline muted hidden aria-label="Live camera preview"></video>
+
+        <!-- Simulated preview, always used when camera access is unavailable -->
+        <div class="sim-preview" id="simPreview" role="img" aria-label="Simulated preview of page 1">
+          <span class="sim-preview__badge"><i data-lucide="flask-conical"></i>Simulated preview</span>
+          <div class="sim-book">
+            <div class="sim-page sim-page--left">
+              <div class="sim-page__kicker">SmartRead AI · Demo pages</div>
+              <div class="sim-page__title">Read. Listen. Understand.</div>
+              <p class="sim-page__text">SmartRead AI reads printed pages aloud in Malayalam, English and Hindi. This sample book spread shows how a detected page and the extracted text appear during a live session. Camera images, page detection and OCR are simulated in this demo, while camera access and speech use real browser features when they are available.</p>
+              <div class="sim-page__folio" id="simFolioLeft">SmartRead AI · Demo pages</div>
+            </div>
+            <span class="sim-spine" aria-hidden="true"></span>
+            <div class="sim-page sim-page--right">
+              <div class="sim-page__kicker" id="simKickerRight">Chapter 2 · The reading habit</div>
+              <div class="sim-page__title" id="simTitleRight">The Quiet Power of Reading</div>
+              <p class="sim-page__text" id="simTextRight">Reading aloud changes the way we meet a book. The eye no longer races ahead; the ear asks us to pause, to breathe, and to let each sentence settle.</p>
+              <div class="sim-page__folio" id="simFolioRight">Page 1</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Top controls over the preview -->
+        <div class="camera-topbar">
+          <span class="live-badge" aria-label="Live session"><span aria-hidden="true"></span>LIVE</span>
+          <div class="camera-tools">
+            <button type="button" class="cam-btn" id="refreshCameraBtn" aria-label="Refresh camera" title="Refresh camera">
+              <i data-lucide="refresh-cw"></i>
+            </button>
+            <button type="button" class="cam-btn" id="fullscreenBtn" aria-label="Enter fullscreen" title="Fullscreen">
+              <i data-lucide="maximize-2"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Page boundary overlay -->
+        <div class="page-overlay" id="pageOverlay" data-state="searching" aria-hidden="true">
+          <span class="page-overlay__corner page-overlay__corner--tl"></span>
+          <span class="page-overlay__corner page-overlay__corner--tr"></span>
+          <span class="page-overlay__corner page-overlay__corner--bl"></span>
+          <span class="page-overlay__corner page-overlay__corner--br"></span>
+          <span class="page-overlay__scanline"></span>
+          <span class="page-overlay__label"><i data-lucide="scan-line"></i><span id="pageOverlayLabel">Searching for page…</span></span>
+        </div>
+
+        <!-- Mode caption -->
+        <div class="camera-caption" id="cameraCaption">
+          <i data-lucide="video"></i>
+          <span id="cameraCaptionText">Requesting camera access · simulated preview shown until then</span>
+        </div>
+
+        <!-- Waiting for next page state -->
+        <div class="waiting-banner" id="waitingBanner" role="status" aria-live="polite" hidden>
+          <div class="waiting-banner__text">
+            <span class="waiting-banner__icon"><i data-lucide="hourglass"></i></span>
+            <div>
+              <strong id="waitingTitle">Waiting for next page</strong>
+              <span id="waitingText">Turn the page in front of the camera, or simulate it below.</span>
+            </div>
+          </div>
+          <div class="waiting-banner__actions">
+            <button type="button" class="btn btn--primary btn--sm" id="simNextBtn"><i data-lucide="skip-forward"></i><span>Simulate next page</span></button>
+            <button type="button" class="btn btn--secondary btn--sm" id="simSameBtn" title="Test the duplicate-page alert"><i data-lucide="copy-check"></i><span>Scan same page</span></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="camera-foot">
+        <p class="camera-foot__note">
+          <i data-lucide="flask-conical"></i>
+          <span>Demo pipeline: page detection and OCR are simulated. Camera video and speech use browser APIs when available.</span>
+        </p>
+        <button type="button" class="btn btn--ghost btn--sm" id="restartScanBtn"><i data-lucide="rotate-ccw"></i><span>Restart current page</span></button>
+      </div>
+    </section>
+
+    <!-- ===== Status panel ===== -->
+    <aside class="card status-panel" aria-labelledby="statusTitle">
+      <div class="status-panel__head">
+        <h2 id="statusTitle"><i data-lucide="activity"></i>Reading status</h2>
+        <span class="badge badge--outline"><i data-lucide="flask-conical"></i>Simulated pipeline</span>
+      </div>
+      <dl class="status-list">
+        <div class="status-row"><dt>Camera</dt><dd class="status-value" id="statusCamera" data-tone="info">Requesting…</dd></div>
+        <div class="status-row"><dt>Page</dt><dd class="status-value" id="statusPage" data-tone="info">Waiting for page</dd></div>
+        <div class="status-row"><dt>Motion</dt><dd class="status-value" id="statusMotion" data-tone="muted">—</dd></div>
+        <div class="status-row"><dt>Stability</dt><dd class="status-value" id="statusStability" data-tone="muted">0.0s / 5.0s</dd></div>
+        <div class="status-row"><dt>OCR</dt><dd class="status-value" id="statusOcr" data-tone="muted">Idle</dd></div>
+        <div class="status-row"><dt>Audio</dt><dd class="status-value" id="statusAudio" data-tone="muted">Waiting</dd></div>
+        <div class="status-row"><dt>Duplicate page</dt><dd class="status-value" id="statusDuplicate" data-tone="muted">None</dd></div>
+      </dl>
+      <div class="status-panel__foot">
+        <p class="status-panel__hint">Stability updates every 0.1s. OCR, motion and duplicate checks are simulated demo data.</p>
+      </div>
+    </aside>
+
+    <!-- ===== Extracted text ===== -->
+    <section class="card reading-panel" aria-labelledby="extractedTitle">
+      <div class="reading-panel__top">
+        <div class="reading-panel__title">
+          <span class="reading-panel__title-icon"><i data-lucide="file-text"></i></span>
+          <div>
+            <h2 id="extractedTitle">Extracted text</h2>
+            <p>Simulated OCR output with low-confidence words marked</p>
+          </div>
+        </div>
+        <div class="tabs" role="tablist" aria-label="Extracted text pages">
+          <button type="button" class="tab" id="tabCurrent" role="tab" aria-selected="true" aria-controls="currentPanel">Current <span class="tab__count" id="currentCount">—</span></button>
+          <button type="button" class="tab" id="tabPrevious" role="tab" aria-selected="false" aria-controls="previousPanel" tabindex="-1">Previous <span class="tab__count" id="previousCount">0</span></button>
+        </div>
+      </div>
+
+      <div class="extract-meta" aria-label="Text details">
+        <span class="chip chip--ready"><i data-lucide="languages" style="width:14px;height:14px;"></i><span id="extractLanguage">English</span></span>
+        <span class="chip chip--ready" id="extractedPage">Page 1</span>
+        <span class="badge badge--outline" id="extractedStatusBadge">Waiting</span>
+      </div>
+
+      <div class="inline-alert inline-alert--warning duplicate-alert" id="duplicateAlert" role="status" hidden>
+        <i data-lucide="copy-check"></i>
+        <div><strong>Duplicate page detected.</strong><span id="duplicateAlertText"></span></div>
+      </div>
+
+      <!-- Current tab -->
+      <div class="tab-panel" id="currentPanel" role="tabpanel" aria-labelledby="tabCurrent">
+        <div class="extracted-scroll" id="currentScroll" tabindex="0" aria-label="Extracted text for the current page">
+          <div class="empty-state">
+            <span class="empty-state__icon"><i data-lucide="book-open"></i></span>
+            <strong>No text yet</strong>
+            <p>Place a page in view. Text appears after the page is stable and the simulated OCR completes.</p>
+          </div>
+        </div>
+        <div class="ocr-warnings" id="currentWarnings" aria-live="polite"></div>
+        <p class="ocr-legend" id="uncertainLegend" hidden>
+          <i data-lucide="highlighter"></i>
+          <span><mark>Highlighted words</mark> show low-confidence demo OCR. <span id="uncertainLegendCount"></span></span>
+        </p>
+      </div>
+
+      <!-- Previous tab -->
+      <div class="tab-panel" id="previousPanel" role="tabpanel" aria-labelledby="tabPrevious" hidden>
+        <div class="extracted-scroll" id="previousScroll" tabindex="0" aria-label="Extracted text for the previous page">
+          <div class="empty-state">
+            <span class="empty-state__icon"><i data-lucide="history"></i></span>
+            <strong>No previous page yet</strong>
+            <p>After you finish this page and move to the next one, the earlier text appears here for review.</p>
+          </div>
+        </div>
+        <div class="ocr-warnings" id="previousWarnings" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- ===== Audio controls ===== -->
+    <section class="card audio-panel" aria-labelledby="audioTitle">
+      <div class="audio-panel__head">
+        <h2 id="audioTitle"><i data-lucide="headphones"></i>Audio controls</h2>
+        <p class="audio-hint" id="audioHint" role="status" aria-live="polite">The reading controls unlock after a page is detected and its text is verified.</p>
+      </div>
+      <div class="audio-panel__inner">
+        <div class="transport" role="group" aria-label="Playback controls">
+          <button type="button" class="btn btn--secondary btn--sm audio-btn" id="prevPageBtn" disabled><i data-lucide="skip-back"></i><span>Previous</span></button>
+          <button type="button" class="btn btn--primary btn--sm audio-btn audio-btn--play" id="playBtn" disabled><i data-lucide="play"></i><span>Play</span></button>
+          <button type="button" class="btn btn--secondary btn--sm audio-btn" id="pauseBtn" disabled><i data-lucide="pause"></i><span>Pause</span></button>
+          <button type="button" class="btn btn--secondary btn--sm audio-btn" id="resumeBtn" disabled><i data-lucide="play-circle"></i><span>Resume</span></button>
+          <button type="button" class="btn btn--secondary btn--sm audio-btn" id="nextPageBtn" disabled><i data-lucide="skip-forward"></i><span>Next</span></button>
+          <button type="button" class="btn btn--secondary btn--sm audio-btn" id="stopBtn" disabled><i data-lucide="square"></i><span>Stop</span></button>
+        </div>
+        <div class="audio-settings">
+          <div class="audio-setting">
+            <label for="speedSelect">Speed</label>
+            <select class="select" id="speedSelect" aria-label="Reading speed">
+              <option value="0.75">0.75×</option>
+              <option value="1" selected>1×</option>
+              <option value="1.25">1.25×</option>
+              <option value="1.5">1.5×</option>
+              <option value="2">2×</option>
+            </select>
+          </div>
+          <div class="audio-setting">
+            <i data-lucide="volume-2" class="audio-setting__icon"></i>
+            <label for="volumeRange">Volume</label>
+            <div class="range">
+              <input type="range" id="volumeRange" min="0" max="100" step="5" value="80" aria-label="Reading volume">
+              <span class="range__value" id="volumeValue">80%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p class="audio-note">
+        <i data-lucide="info"></i>
+        <span>Voice: Web Speech API when a matching voice is installed. Otherwise the demo uses simulated timing. Volume changes apply on the next Play.</span>
+      </p>
+    </section>
+
+    <!-- ===== Reading progress ===== -->
+    <section class="card progress-panel" aria-labelledby="progressTitle">
+      <div class="progress-panel__head">
+        <div>
+          <h2 id="progressTitle"><i data-lucide="gauge"></i>Reading progress</h2>
+          <p class="progress-panel__sub" id="progressSub">Waiting for page</p>
+        </div>
+        <div class="progress-panel__pct" id="progressPercent" aria-hidden="true">0%</div>
+      </div>
+      <div class="progress progress--lg" role="progressbar" aria-label="Page reading progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <div class="progress__bar" id="progressBar"></div>
+      </div>
+      <div class="stat-grid">
+        <div class="stat"><span class="stat__label">Page</span><strong class="stat__value" id="statPage">—</strong></div>
+        <div class="stat"><span class="stat__label">Audio duration</span><strong class="stat__value" id="statDuration">—</strong></div>
+        <div class="stat"><span class="stat__label">Status</span><strong class="stat__value stat__value--accent" id="statStatus">Waiting for page</strong></div>
+        <div class="stat"><span class="stat__label">Language</span><strong class="stat__value" id="statLanguage">English</strong></div>
+      </div>
+    </section>
+
+    <!-- ===== Workflow ===== -->
+    <section class="card workflow-panel" aria-labelledby="workflowTitle">
+      <div class="workflow-panel__head">
+        <h2 id="workflowTitle"><i data-lucide="list-checks"></i>Reading workflow</h2>
+        <span class="workflow-state" id="workflowChip" data-state="idle" role="status" aria-live="polite">
+          <span class="workflow-state__dot" aria-hidden="true"></span>
+          <span id="workflowChipLabel">Starting…</span>
+        </span>
+      </div>
+      <ol class="workflow" id="workflow" aria-label="Live reading steps">
+        <li class="workflow__item" data-step="detected" data-state="pending">
+          <span class="workflow__marker" aria-hidden="true">1</span>
+          <div class="workflow__body"><span class="workflow__name">Page Detected</span><span class="workflow__desc">Camera sees a full page in view</span></div>
+        </li>
+        <li class="workflow__item" data-step="stable" data-state="pending">
+          <span class="workflow__marker" aria-hidden="true">2</span>
+          <div class="workflow__body"><span class="workflow__name">Page Stable</span><span class="workflow__desc">Motion stays low for 5.0 seconds</span></div>
+        </li>
+        <li class="workflow__item" data-step="extracted" data-state="pending">
+          <span class="workflow__marker" aria-hidden="true">3</span>
+          <div class="workflow__body"><span class="workflow__name">Text Extracted</span><span class="workflow__desc">Simulated OCR reads the page</span></div>
+        </li>
+        <li class="workflow__item" data-step="verified" data-state="pending">
+          <span class="workflow__marker" aria-hidden="true">4</span>
+          <div class="workflow__body"><span class="workflow__name">Text Verified</span><span class="workflow__desc">Confidence marks are checked</span></div>
+        </li>
+        <li class="workflow__item" data-step="reading" data-state="pending">
+          <span class="workflow__marker" aria-hidden="true">5</span>
+          <div class="workflow__body"><span class="workflow__name">Reading</span><span class="workflow__desc">Audio plays with your controls</span></div>
+        </li>
+        <li class="workflow__item" data-step="next" data-state="pending">
+          <span class="workflow__marker" aria-hidden="true">6</span>
+          <div class="workflow__body"><span class="workflow__name">Next Page</span><span class="workflow__desc">Waits for a new page and skips duplicates</span></div>
+        </li>
+      </ol>
+    </section>
+
+  </main>
+
+  <noscript>
+    <p style="text-align:center; padding:24px;">JavaScript is needed to run Live Reading.</p>
+  </noscript>
+</body>
+</html>

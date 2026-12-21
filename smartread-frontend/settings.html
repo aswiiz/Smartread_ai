@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en" data-text-size="md">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#130e0a">
+  <meta name="description" content="SmartRead AI settings: language, voice, reading speed, volume, notifications, camera and display preferences.">
+  <title>Settings · SmartRead AI</title>
+  <link rel="icon" type="image/svg+xml" href="assets/images/logo.svg?v=6">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Sans+Malayalam:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/main.css?v=6">
+  <link rel="stylesheet" href="css/responsive.css?v=6">
+  <script src="assets/icons/lucide.min.js?v=6" defer></script>
+  <script src="js/app.js?v=6" defer></script>
+  <script src="js/navigation.js?v=6" defer></script>
+  <script src="js/settings.js?v=6" defer></script>
+</head>
+<body data-page="settings" data-auth="required">
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <div class="app-shell">
+    <!-- ============ Sidebar ============ -->
+    <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+      <div class="sidebar__brand">
+        <a class="brand" href="dashboard.html" aria-label="SmartRead AI dashboard">
+          <img class="brand__logo" src="assets/images/logo.svg?v=6" alt="">
+          <span class="brand__name">SmartRead AI<small>Reading assistant</small></span>
+        </a>
+      </div>
+
+      <p class="sidebar__label">Workspace</p>
+      <nav class="sidebar__nav" aria-label="Primary navigation">
+        <a class="nav-item" href="dashboard.html"><i data-lucide="layout-dashboard"></i><span>Dashboard</span></a>
+        <a class="nav-item" href="about.html"><i data-lucide="info"></i><span>About</span></a>
+        <a class="nav-item" href="faq.html"><i data-lucide="circle-help"></i><span>FAQ</span></a>
+        <a class="nav-item" href="settings.html" aria-current="page"><i data-lucide="settings"></i><span>Settings</span></a>
+        <button type="button" class="nav-item" data-action="profile"><i data-lucide="user-round"></i><span>User Profile</span></button>
+      </nav>
+      <div class="sidebar__divider"></div>
+      <button type="button" class="nav-item nav-item--logout" data-action="logout"><i data-lucide="log-out"></i><span>Logout</span></button>
+
+      <div class="sidebar__spacer"></div>
+
+      <div class="sidebar__footer">
+        <div class="sidebar__tip">
+          <strong><i data-lucide="flask-conical"></i>Demo mode</strong>
+          OCR, page detection and chat replies are simulated. Camera and speech use real browser features when available.
+        </div>
+        <button type="button" class="sidebar-profile" data-action="profile" aria-label="Open user profile">
+          <span class="avatar" data-user-initial aria-hidden="true">G</span>
+          <span class="sidebar-profile__meta">
+            <span class="sidebar-profile__name" data-user-name>Guest Reader</span>
+            <span class="sidebar-profile__role" data-user-role>Guest session</span>
+          </span>
+          <i data-lucide="chevron-right"></i>
+        </button>
+      </div>
+    </aside>
+    <div class="sidebar-backdrop" id="sidebarBackdrop" aria-hidden="true"></div>
+
+    <div class="app-main">
+      <!-- ============ Mobile top nav ============ -->
+      <header class="topbar">
+        <div class="topbar__left">
+          <button type="button" class="btn btn--ghost btn--icon" data-action="sidebar-toggle" aria-label="Open navigation menu" aria-controls="sidebar" aria-expanded="false">
+            <i data-lucide="menu"></i>
+          </button>
+          <a class="brand" href="dashboard.html" aria-label="SmartRead AI dashboard">
+            <img class="brand__logo" src="assets/images/logo.svg?v=6" alt="">
+            <span class="brand__name">SmartRead AI</span>
+          </a>
+        </div>
+        <button type="button" class="topbar__avatar" data-action="profile" aria-label="Open user profile">
+          <span class="avatar" data-user-initial aria-hidden="true">G</span>
+        </button>
+      </header>
+
+      <!-- ============ Main ============ -->
+      <main class="page page--narrow page-enter" id="main">
+        <header class="page-head">
+          <div>
+            <span class="eyebrow"><i data-lucide="sliders-horizontal"></i>Preferences</span>
+            <h1 class="page-title">Settings</h1>
+            <p class="page-subtitle">Tune how SmartRead AI reads, speaks and looks. Every change saves automatically to this browser.</p>
+          </div>
+          <span class="badge badge--outline"><i data-lucide="hard-drive"></i>Stored in localStorage</span>
+        </header>
+
+        <div class="settings-layout">
+          <div class="settings-stack">
+            <!-- Language & voice -->
+            <section class="card settings-card" aria-labelledby="langVoiceTitle">
+              <div class="settings-card__head">
+                <i data-lucide="languages"></i>
+                <div>
+                  <h2 id="langVoiceTitle">Language &amp; voice</h2>
+                  <p>Pick the reading language, a matching voice and the sound level.</p>
+                </div>
+              </div>
+
+              <div class="setting-row">
+                <div class="setting-row__info">
+                  <label class="setting-row__label" for="languageSelect">Reading language</label>
+                  <p class="setting-row__help">Sets the typeface, demo passages and speech language. Open Live Reading again after a change.</p>
+                </div>
+                <div class="setting-row__control">
+                  <select class="select" id="languageSelect">
+                    <option value="en-IN">English</option>
+                    <option value="ml-IN">Malayalam · മലയാളം</option>
+                    <option value="hi-IN">Hindi · हिन्दी</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="setting-row">
+                <div class="setting-row__info">
+                  <label class="setting-row__label" for="voiceSelect">Voice</label>
+                  <p class="setting-row__help" id="voiceHint">Voices installed on this device are listed for the selected language.</p>
+                </div>
+                <div class="setting-row__control setting-row__control--wide">
+                  <select class="select" id="voiceSelect" aria-describedby="voiceHint"></select>
+                </div>
+              </div>
+
+              <div class="setting-row">
+                <div class="setting-row__info">
+                  <label class="setting-row__label" for="speedSelect">Reading speed</label>
+                  <p class="setting-row__help">Used for the dashboard audio preview and Live Reading. You can also change it during a session.</p>
+                </div>
+                <div class="setting-row__control">
+                  <select class="select" id="speedSelect">
+                    <option value="0.75">0.75× · Slow</option>
+                    <option value="1" selected>1× · Normal</option>
+                    <option value="1.25">1.25× · Brisk</option>
+                    <option value="1.5">1.5× · Fast</option>
+                    <option value="2">2× · Very fast</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="setting-row">
+                <div class="setting-row__info">
+                  <label class="setting-row__label" for="volumeRange">Volume</label>
+                  <p class="setting-row__help">Speech volume for Read Aloud and Live Reading. A change made during Live Reading applies on the next Play.</p>
+                </div>
+                <div class="setting-row__control">
+                  <div class="range">
+                    <input type="range" id="volumeRange" min="0" max="100" step="5" value="80">
+                    <span class="range__value" id="volumeValue">80%</span>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- Camera & notifications -->
+            <section class="card settings-card" aria-labelledby="cameraNotifyTitle">
+              <div class="settings-card__head">
+                <i data-lucide="camera"></i>
+                <div>
+                  <h2 id="cameraNotifyTitle">Camera &amp; notifications</h2>
+                  <p>Choose which camera Live Reading requests and which messages you see.</p>
+                </div>
+              </div>
+
+              <div class="setting-row">
+                <div class="setting-row__info">
+                  <label class="setting-row__label" for="cameraSelect">Camera source</label>
+                  <p class="setting-row__help" id="cameraHint">Camera names may be hidden until you allow access in Live Reading.</p>
+                </div>
+                <div class="setting-row__control setting-row__control--wide">
+                  <select class="select" id="cameraSelect" aria-describedby="cameraHint"></select>
+                  <button type="button" class="btn btn--ghost btn--sm" id="refreshCamerasBtn" style="align-self: flex-start;">
+                    <i data-lucide="refresh-cw"></i><span>Refresh camera list</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="setting-row">
+                <div class="setting-row__info">
+                  <label class="setting-row__label" for="notificationsToggle">In-app notifications</label>
+                  <p class="setting-row__help">Show confirmation messages for saves, loaded files and status updates. Errors and important warnings still appear when this is off.</p>
+                </div>
+                <div class="setting-row__control" style="align-items: flex-end;">
+                  <label class="switch">
+                    <input type="checkbox" id="notificationsToggle" role="switch" aria-label="In-app notifications">
+                    <span class="switch__track" aria-hidden="true"></span>
+                  </label>
+                </div>
+              </div>
+            </section>
+
+            <!-- Display preferences -->
+            <section class="card settings-card" aria-labelledby="displayTitle">
+              <div class="settings-card__head">
+                <i data-lucide="type"></i>
+                <div>
+                  <h2 id="displayTitle">Display preferences</h2>
+                  <p>Make reading text easier to see and reduce motion across the app.</p>
+                </div>
+              </div>
+
+              <div class="setting-row">
+                <div class="setting-row__info">
+                  <span class="setting-row__label" id="textSizeLabel">Reading text size</span>
+                  <p class="setting-row__help">Applies to extracted text in Live Reading and to the voice preview on this page.</p>
+                </div>
+                <div class="setting-row__control setting-row__control--wide">
+                  <div class="choice-group" role="radiogroup" aria-labelledby="textSizeLabel">
+                    <label class="choice"><input type="radio" name="textSize" value="sm"><span>Small</span></label>
+                    <label class="choice"><input type="radio" name="textSize" value="md" checked><span>Medium</span></label>
+                    <label class="choice"><input type="radio" name="textSize" value="lg"><span>Large</span></label>
+                  </div>
+                </div>
+              </div>
+
+              <div class="setting-row">
+                <div class="setting-row__info">
+                  <label class="setting-row__label" for="highlightToggle">Highlight uncertain words</label>
+                  <p class="setting-row__help">Show low-confidence OCR words with a warm highlight and a dashed underline. Turn off for plain text.</p>
+                </div>
+                <div class="setting-row__control" style="align-items: flex-end;">
+                  <label class="switch">
+                    <input type="checkbox" id="highlightToggle" role="switch" aria-label="Highlight uncertain words">
+                    <span class="switch__track" aria-hidden="true"></span>
+                  </label>
+                </div>
+              </div>
+
+              <div class="setting-row">
+                <div class="setting-row__info">
+                  <label class="setting-row__label" for="reduceMotionToggle">Reduce motion</label>
+                  <p class="setting-row__help">Turn off page fades, scan-line movement and most transitions. Your system’s reduced-motion setting is always respected.</p>
+                </div>
+                <div class="setting-row__control" style="align-items: flex-end;">
+                  <label class="switch">
+                    <input type="checkbox" id="reduceMotionToggle" role="switch" aria-label="Reduce motion">
+                    <span class="switch__track" aria-hidden="true"></span>
+                  </label>
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <!-- Side column -->
+          <aside class="settings-side" aria-label="Save status and voice preview">
+            <div class="card card--pad">
+              <div class="card__header" style="margin-bottom: 12px;">
+                <div class="card__title-row">
+                  <span class="card__icon"><i data-lucide="save"></i></span>
+                  <div>
+                    <h2 class="card__title">Saved automatically</h2>
+                    <p class="card__desc">Stored on this device only.</p>
+                  </div>
+                </div>
+              </div>
+              <span class="saved-pill" id="savedIndicator" role="status" aria-live="polite"><i data-lucide="check"></i><span>Saved</span></span>
+              <p class="save-status" style="margin-top: 12px;">
+                <i data-lucide="shield-check"></i>
+                <span>Preferences live in localStorage in this browser. They are not sent anywhere, and clearing browser data removes them.</span>
+              </p>
+              <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 18px;">
+                <button type="button" class="btn btn--secondary btn--block" id="resetSettingsBtn"><i data-lucide="rotate-ccw"></i><span>Reset to defaults</span></button>
+                <a class="btn btn--ghost btn--block" href="dashboard.html"><i data-lucide="layout-dashboard"></i><span>Back to dashboard</span></a>
+              </div>
+            </div>
+
+            <div class="preview-voice">
+              <p class="preview-voice__label">Voice preview</p>
+              <p class="preview-voice__text" id="previewVoiceText" lang="en-IN">This is how your reading voice will sound in SmartRead AI. Clear, calm and easy to follow.</p>
+              <p class="field__hint" id="previewStatus" role="status" aria-live="polite" style="margin-top: 10px;">Uses your saved language, voice, speed and volume.</p>
+              <div class="preview-voice__actions">
+                <button type="button" class="btn btn--secondary btn--sm" id="previewVoiceBtn" data-playing="false"><i data-lucide="play"></i><span>Preview voice</span></button>
+              </div>
+              <p class="field__hint" style="margin-top: 10px;">If no matching voice is installed, the preview and Live Reading use a clearly labelled simulated timer instead of real speech.</p>
+            </div>
+          </aside>
+        </div>
+      </main>
+
+      <footer class="app-footer">
+        <span>SmartRead AI · Frontend demo</span>
+        <span>Settings are saved in this browser only. No server or database is connected.</span>
+      </footer>
+    </div>
+  </div>
+
+  <noscript>
+    <p style="text-align:center; padding:24px;">JavaScript is needed to use Settings.</p>
+  </noscript>
+</body>
+</html>

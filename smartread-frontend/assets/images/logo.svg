@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="SmartRead AI">
+  <defs>
+    <linearGradient id="sr-logo-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#e6c39a"/>
+      <stop offset="1" stop-color="#9d6a3f"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="18" fill="url(#sr-logo-bg)"/>
+  <path d="M13 20.5c6.4-2.2 12.2-1 19 3.2 6.8-4.2 12.6-5.4 19-3.2v23.2c-6.4-2.2-12.2-1-19 3.2-6.8-4.2-12.6-5.4-19-3.2V20.5Z" fill="#2a1b10"/>
+  <path d="M32 23.7v23.2" stroke="#e6c39a" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M18.5 27.5c3.4-.7 6.4-.3 9.5 1.1M18.5 33c3.4-.7 6.4-.3 9.5 1.1M36 28.6c3.1-1.4 6.1-1.8 9.5-1.1M36 34.1c3.1-1.4 6.1-1.8 9.5-1.1" stroke="#f4ddc0" stroke-width="2" stroke-linecap="round" fill="none"/>
+  <path d="M22 11.5c1.3 1.6 2.6 3.3 3.9 5" stroke="#2a1b10" stroke-width="2.4" stroke-linecap="round" opacity=".0"/>
+</svg>

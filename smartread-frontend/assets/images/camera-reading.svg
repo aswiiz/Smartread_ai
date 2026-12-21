@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 380" role="img" aria-label="Illustration of a camera scanning an open book and turning the text into audio">
+  <defs>
+    <linearGradient id="desk" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2b2018"/>
+      <stop offset="1" stop-color="#120c08"/>
+    </linearGradient>
+    <linearGradient id="page" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fcf8f1"/>
+      <stop offset="1" stop-color="#efe2d1"/>
+    </linearGradient>
+    <linearGradient id="scan" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#e3bb8a" stop-opacity=".0"/>
+      <stop offset=".5" stop-color="#f2d4ad" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#e3bb8a" stop-opacity=".0"/>
+    </linearGradient>
+    <filter id="soft" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="10"/>
+    </filter>
+  </defs>
+
+  <rect x="10" y="10" width="540" height="360" rx="28" fill="url(#desk)"/>
+  <circle cx="420" cy="82" r="100" fill="#b88655" opacity=".14" filter="url(#soft)"/>
+  <circle cx="128" cy="302" r="120" fill="#6a4a32" opacity=".4" filter="url(#soft)"/>
+
+  <!-- desk surface -->
+  <ellipse cx="280" cy="322" rx="214" ry="25" fill="#0e0906" opacity=".55"/>
+
+  <!-- open book -->
+  <g>
+    <path d="M96 268c52-14 104-8 176 18 70-26 122-32 178-18l14 24c-58-13-112-7-192 22-80-29-134-35-192-22l16-24Z" fill="#4a3524"/>
+    <path d="M110 264c48-12 100-6 162 19 62-25 114-31 164-19l-8 20c-48-11-98-6-156 17-58-23-108-28-156-17l-6-20Z" fill="#f7efe3"/>
+    <path d="M108 176c52-4 104 10 164 44v66c-56-30-108-44-164-42V176Z" fill="url(#page)"/>
+    <path d="M438 176c-52-4-104 10-164 44v66c56-30 108-44 164-42V176Z" fill="url(#page)"/>
+    <path d="M272 220v66" stroke="#cdb7a1" stroke-width="2"/>
+    <path d="M126 194c34-1 68 8 102 24M126 210c34-1 68 8 102 24M126 226c26-1 50 4 76 14" stroke="#ab927c" stroke-width="4" stroke-linecap="round" fill="none"/>
+    <path d="M420 194c-34-1-68 8-102 24M420 210c-34-1-68 8-102 24M420 226c-26-1-50 4-76 14" stroke="#ab927c" stroke-width="4" stroke-linecap="round" fill="none"/>
+    <path d="M126 250c26-1 50 4 76 14M420 250c-26-1-50 4-76 14" stroke="#e3bb8a" stroke-width="4" stroke-linecap="round" opacity=".8" fill="none"/>
+  </g>
+
+  <!-- scanning frame -->
+  <g fill="none" stroke="#eccb9f" stroke-width="3.5" stroke-linecap="round">
+    <path d="M150 154V132h26"/>
+    <path d="M384 132h26v22"/>
+    <path d="M150 260v18h26"/>
+    <path d="M384 278h26v-18"/>
+  </g>
+  <rect x="164" y="196" width="232" height="4" rx="2" fill="url(#scan)"/>
+  <rect x="164" y="196" width="232" height="34" fill="url(#scan)" opacity=".35"/>
+
+  <!-- camera device -->
+  <g>
+    <rect x="376" y="44" width="112" height="66" rx="20" fill="#33251b" stroke="#5e4937" stroke-width="2"/>
+    <circle cx="432" cy="77" r="19" fill="#130e0a" stroke="#e3bb8a" stroke-width="3"/>
+    <circle cx="432" cy="77" r="8" fill="#e3bb8a" opacity=".85"/>
+    <circle cx="463" cy="57" r="4" fill="#f3a26b"/>
+    <path d="M396 124l-8 22M470 124l10 24" stroke="#5e4937" stroke-width="3" stroke-linecap="round"/>
+  </g>
+
+  <!-- audio waveform card -->
+  <g>
+    <rect x="40" y="54" width="178" height="64" rx="20" fill="#2a1e16" stroke="#5b4634" stroke-width="2"/>
+    <circle cx="72" cy="86" r="16" fill="#e3bb8a"/>
+    <path d="M67 78l12 8-12 8V78Z" fill="#2a1a0e"/>
+    <g stroke="#f2d4ad" stroke-width="4" stroke-linecap="round">
+      <path d="M104 86v0.5"/>
+      <path d="M114 78v16"/>
+      <path d="M124 72v28"/>
+      <path d="M134 80v12"/>
+      <path d="M144 70v32"/>
+      <path d="M154 77v18"/>
+      <path d="M164 82v8"/>
+      <path d="M174 75v22"/>
+      <path d="M184 82v8"/>
+      <path d="M194 86v0.5"/>
+    </g>
+  </g>
+
+  <!-- audio chips -->
+  <g>
+    <rect x="372" y="300" width="142" height="34" rx="17" fill="#2a1e16" stroke="#5b4634" stroke-width="2"/>
+    <circle cx="392" cy="317" r="5" fill="#e3bb8a"/>
+    <text x="404" y="322" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="700" fill="#ecdfd0">Read aloud</text>
+  </g>
+  <g>
+    <rect x="48" y="300" width="146" height="34" rx="17" fill="#2a1e16" stroke="#5b4634" stroke-width="2"/>
+    <circle cx="68" cy="317" r="5" fill="#f3a26b"/>
+    <text x="80" y="322" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="700" fill="#ecdfd0">Auto page detect</text>
+  </g>
+</svg>

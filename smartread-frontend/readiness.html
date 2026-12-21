@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en" data-text-size="md">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#130e0a">
+  <meta name="description" content="System readiness check for SmartRead AI. Most results are simulated demo data.">
+  <title>System Readiness · SmartRead AI</title>
+  <link rel="icon" type="image/svg+xml" href="assets/images/logo.svg?v=6">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Sans+Malayalam:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/main.css?v=6">
+  <link rel="stylesheet" href="css/responsive.css?v=6">
+  <script src="assets/icons/lucide.min.js?v=6" defer></script>
+  <script src="js/app.js?v=6" defer></script>
+  <script src="js/navigation.js?v=6" defer></script>
+</head>
+<body data-page="readiness" data-auth="required">
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <div class="readiness">
+    <header class="readiness__top">
+      <div class="brand" aria-label="SmartRead AI">
+        <img class="brand__logo" src="assets/images/logo.svg?v=6" alt="">
+        <span class="brand__name">SmartRead AI<small>System readiness</small></span>
+      </div>
+      <a class="btn btn--ghost btn--sm" href="login.html">
+        <i data-lucide="arrow-left"></i><span>Back to sign in</span>
+      </a>
+    </header>
+
+    <main class="readiness__main page-enter" id="main">
+      <section class="readiness-hero">
+        <span class="eyebrow"><i data-lucide="activity"></i>Step 1 of 2</span>
+        <h1>Let’s check your reading setup</h1>
+        <p>SmartRead AI checks the camera, OCR, language profiles and text-to-speech before you start reading. This takes a few seconds.</p>
+      </section>
+
+      <div class="inline-alert inline-alert--info" role="note" style="margin-bottom: 20px;">
+        <i data-lucide="flask-conical"></i>
+        <div><strong>Demo check.</strong> Most results are simulated demo data. Only the <strong>Camera</strong> and <strong>Text-to-speech</strong> cards use browser feature detection. No real OCR service, language pack or voice quality was verified, and camera permission is not requested on this page.</div>
+      </div>
+
+      <section class="card overall-card" aria-labelledby="overallLabel">
+        <div class="overall-card__top">
+          <div>
+            <p class="overall-card__label" id="overallLabel">Overall readiness</p>
+            <p class="overall-card__status" id="overallStatus" role="status" aria-live="polite">Preparing checks…</p>
+          </div>
+          <div class="overall-card__percent" id="overallPercent" aria-hidden="true">0%</div>
+        </div>
+        <div class="progress progress--lg" id="overallProgress" role="progressbar" aria-label="Overall readiness" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <div class="progress__bar" id="overallBar"></div>
+        </div>
+        <div class="overall-card__foot">
+          <div class="overall-card__legend" aria-label="Result types">
+            <span><i class="legend-dot legend-dot--ok"></i>Ready</span>
+            <span><i class="legend-dot legend-dot--warn"></i>Note or warning</span>
+            <span><i class="legend-dot legend-dot--fail"></i>Not available</span>
+          </div>
+          <span class="badge badge--outline"><i data-lucide="flask-conical"></i>Simulated results</span>
+        </div>
+      </section>
+
+      <!-- Six readiness cards are built by app.js so the same check data drives UI and results. -->
+      <section class="check-grid" id="checkGrid" aria-label="Readiness checks" aria-live="polite"></section>
+
+      <div class="readiness-actions">
+        <p class="readiness-actions__hint" id="readinessMessage" role="status" aria-live="polite">
+          <i data-lucide="info"></i><span>Readiness checks are running.</span>
+        </p>
+        <div class="readiness-actions__buttons">
+          <button type="button" class="btn btn--secondary btn--lg" id="retryBtn">
+            <i data-lucide="refresh-cw"></i><span>Retry checks</span>
+          </button>
+          <button type="button" class="btn btn--primary btn--lg" id="continueBtn" disabled>
+            <span>Continue to Dashboard</span><i data-lucide="arrow-right"></i>
+          </button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <noscript>
+    <p style="text-align:center; padding:24px;">JavaScript is needed to run the readiness check.</p>
+  </noscript>
+</body>
+</html>

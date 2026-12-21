@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en" data-text-size="md">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#130e0a">
+  <meta name="description" content="SmartRead AI dashboard: convert text or photos to audio and start Live Reading.">
+  <title>Dashboard · SmartRead AI</title>
+  <link rel="icon" type="image/svg+xml" href="assets/images/logo.svg?v=6">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Sans+Malayalam:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/main.css?v=6">
+  <link rel="stylesheet" href="css/dashboard.css?v=6">
+  <link rel="stylesheet" href="css/responsive.css?v=6">
+  <script src="assets/icons/lucide.min.js?v=6" defer></script>
+  <script src="js/app.js?v=6" defer></script>
+  <script src="js/navigation.js?v=6" defer></script>
+  <script src="js/dashboard.js?v=6" defer></script>
+  <script src="js/chatbot.js?v=6" defer></script>
+</head>
+<body data-page="dashboard" data-auth="required" data-chat="true">
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <div class="app-shell">
+    <!-- ============ Sidebar ============ -->
+    <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+      <div class="sidebar__brand">
+        <a class="brand" href="dashboard.html" aria-label="SmartRead AI dashboard">
+          <img class="brand__logo" src="assets/images/logo.svg?v=6" alt="">
+          <span class="brand__name">SmartRead AI<small>Reading assistant</small></span>
+        </a>
+      </div>
+
+      <p class="sidebar__label">Workspace</p>
+      <nav class="sidebar__nav" aria-label="Primary navigation">
+        <a class="nav-item" href="dashboard.html" aria-current="page"><i data-lucide="layout-dashboard"></i><span>Dashboard</span></a>
+        <a class="nav-item" href="about.html"><i data-lucide="info"></i><span>About</span></a>
+        <a class="nav-item" href="faq.html"><i data-lucide="circle-help"></i><span>FAQ</span></a>
+        <a class="nav-item" href="settings.html"><i data-lucide="settings"></i><span>Settings</span></a>
+        <button type="button" class="nav-item" data-action="profile"><i data-lucide="user-round"></i><span>User Profile</span></button>
+      </nav>
+      <div class="sidebar__divider"></div>
+      <button type="button" class="nav-item nav-item--logout" data-action="logout"><i data-lucide="log-out"></i><span>Logout</span></button>
+
+      <div class="sidebar__spacer"></div>
+
+      <div class="sidebar__footer">
+        <div class="sidebar__tip">
+          <strong><i data-lucide="flask-conical"></i>Demo mode</strong>
+          OCR, page detection and chat replies are simulated. Camera and speech use real browser features when available.
+        </div>
+        <button type="button" class="sidebar-profile" data-action="profile" aria-label="Open user profile">
+          <span class="avatar" data-user-initial aria-hidden="true">G</span>
+          <span class="sidebar-profile__meta">
+            <span class="sidebar-profile__name" data-user-name>Guest Reader</span>
+            <span class="sidebar-profile__role" data-user-role>Guest session</span>
+          </span>
+          <i data-lucide="chevron-right"></i>
+        </button>
+      </div>
+    </aside>
+    <div class="sidebar-backdrop" id="sidebarBackdrop" aria-hidden="true"></div>
+
+    <div class="app-main">
+      <!-- ============ Mobile top nav ============ -->
+      <header class="topbar">
+        <div class="topbar__left">
+          <button type="button" class="btn btn--ghost btn--icon" data-action="sidebar-toggle" aria-label="Open navigation menu" aria-controls="sidebar" aria-expanded="false">
+            <i data-lucide="menu"></i>
+          </button>
+          <a class="brand" href="dashboard.html" aria-label="SmartRead AI dashboard">
+            <img class="brand__logo" src="assets/images/logo.svg?v=6" alt="">
+            <span class="brand__name">SmartRead AI</span>
+          </a>
+        </div>
+        <button type="button" class="topbar__avatar" data-action="profile" aria-label="Open user profile">
+          <span class="avatar" data-user-initial aria-hidden="true">G</span>
+        </button>
+      </header>
+
+      <!-- ============ Main ============ -->
+      <main class="page page-enter" id="main">
+        <section class="dash-welcome">
+          <div>
+            <span class="eyebrow"><i data-lucide="sparkles"></i>Your reading workspace</span>
+            <h1 class="dash-welcome__title">Welcome to SmartRead AI</h1>
+            <p class="dash-welcome__sub">Read, convert and listen to your favourite content.</p>
+          </div>
+          <div class="dash-welcome__meta">
+            <span class="badge badge--outline"><i data-lucide="user-round"></i><span data-user-role>Demo account</span></span>
+            <span class="badge badge--outline"><i data-lucide="languages"></i><span id="dashLanguage">English</span></span>
+          </div>
+        </section>
+
+        <nav class="dash-quick" aria-label="Quick links">
+          <a class="chip chip--ready" href="#main" data-no-transition="true">Live Reading</a>
+          <a class="chip chip--ready" href="#upload" data-no-transition="true">Upload Text</a>
+          <a class="chip chip--ready" href="#photo" data-no-transition="true">Photo</a>
+          <a class="chip chip--ready" href="about.html">About</a>
+          <a class="chip chip--ready" href="faq.html">FAQ</a>
+        </nav>
+
+        <div class="dash-grid">
+          <!-- ===== Live Reading entry card ===== -->
+          <section class="card live-card span-12" aria-labelledby="liveCardTitle">
+            <div class="live-card__content">
+              <span class="live-card__kicker"><i data-lucide="video"></i>Core feature</span>
+              <h2 class="live-card__title" id="liveCardTitle">Live Reading</h2>
+              <p class="live-card__desc">Hold a book page in front of your camera. SmartRead AI detects the page, waits for it to stay steady, extracts the text, and reads it aloud while you follow along.</p>
+              <ul class="live-card__points">
+                <li><i data-lucide="scan-line"></i>Page detection and a 5-second stability timer</li>
+                <li><i data-lucide="scan-text"></i>Text preview with uncertain words marked</li>
+                <li><i data-lucide="audio-lines"></i>Read-aloud controls and a clear next-page prompt</li>
+              </ul>
+              <div class="live-card__actions">
+                <a class="btn btn--primary btn--lg" href="live-reading.html" id="startLiveBtn">
+                  <i data-lucide="camera"></i><span>Start Live Reading</span>
+                </a>
+                <span class="live-card__hint">Uses the camera when allowed. Always offers a simulated preview.</span>
+              </div>
+            </div>
+            <figure class="live-card__visual">
+              <img src="assets/images/camera-reading.svg?v=6" alt="A camera scanning an open book and turning text into audio." width="560" height="380">
+              <figcaption class="live-card__float"><span></span>Demo pipeline · page detection and OCR are simulated</figcaption>
+            </figure>
+          </section>
+
+          <!-- ===== Upload Text ===== -->
+          <section class="card tool-card card--pad span-7" id="upload" aria-labelledby="uploadTitle">
+            <div class="card__header">
+              <div class="card__title-row">
+                <span class="card__icon"><i data-lucide="file-up"></i></span>
+                <div>
+                  <h2 class="card__title" id="uploadTitle">Upload Text</h2>
+                  <p class="card__desc">Load a text file or paste text, then convert it into a read-aloud preview.</p>
+                </div>
+              </div>
+              <span class="badge badge--outline">Demo converter</span>
+            </div>
+
+            <div class="tool-step-label"><i data-lucide="file-up"></i>1 · Add text</div>
+            <div class="dropzone" id="textDropzone">
+              <input class="dropzone__input" id="textFileInput" type="file" accept=".txt,.md,.pdf,.docx,text/plain,text/markdown,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" aria-label="Choose a text file. TXT and MD work in this demo. PDF and DOCX are planned.">
+              <span class="dropzone__icon"><i data-lucide="upload-cloud"></i></span>
+              <p class="dropzone__title">Drag and drop a file here <span>or browse</span></p>
+              <p class="dropzone__hint">TXT and MD work now · maximum 1 MB</p>
+              <div class="dropzone__formats" aria-label="Planned and ready formats">
+                <span class="chip chip--ready">TXT · ready</span>
+                <span class="chip chip--planned">PDF · planned</span>
+                <span class="chip chip--planned">DOCX · planned</span>
+              </div>
+              <span class="btn btn--secondary btn--sm dropzone__browse" aria-hidden="true"><i data-lucide="folder-open"></i>Choose file</span>
+            </div>
+            <p class="file-status" id="textFileStatus" role="status" aria-live="polite"></p>
+
+            <div class="paste-block">
+              <div class="field">
+                <div class="field__label-row">
+                  <label class="field__label" for="pasteInput">Or paste text</label>
+                  <span class="char-count" id="pasteCount">0 / 12,000</span>
+                </div>
+                <textarea class="textarea textarea--paste" id="pasteInput" maxlength="12000" placeholder="Paste an article, notes or a book paragraph here…" aria-describedby="pasteHint"></textarea>
+                <p class="field__hint" id="pasteHint">At least 20 characters are needed. Text stays in this browser tab.</p>
+              </div>
+            </div>
+
+            <div class="preview-panel" style="margin-top: 16px;">
+              <div class="preview-panel__head">
+                <span class="preview-panel__title"><i data-lucide="eye"></i>Text preview</span>
+                <span class="badge badge--outline" id="previewWords">0 words</span>
+              </div>
+              <div class="empty-state" id="textPreviewEmpty">
+                <span class="empty-state__icon"><i data-lucide="file-text"></i></span>
+                <strong>Your text preview will appear here</strong>
+                <p>Drop a TXT file or paste text above. You can check it before converting.</p>
+              </div>
+              <div class="preview-panel__body" id="textPreview" hidden></div>
+            </div>
+
+            <div class="convert-row">
+              <div class="convert-row__meta">
+                <strong id="convertEstimate">No text yet</strong>
+                <span>Paste text or load a TXT file to begin.</span>
+              </div>
+              <button type="button" class="btn btn--primary" id="convertBtn" disabled>
+                <i data-lucide="audio-lines"></i><span>Convert to Audio</span>
+              </button>
+            </div>
+
+            <!-- Audio preview result (hidden until Convert to Audio) -->
+            <div class="audio-result" id="audioResult" hidden aria-live="polite">
+              <div class="audio-result__top">
+                <div>
+                  <p class="audio-result__title" id="audioTitle">Audio preview</p>
+                  <div class="audio-result__meta">
+                    <span class="badge badge--success badge--dot" id="audioLangBadge">English</span>
+                    <span class="badge badge--outline" id="audioDurationBadge"><i data-lucide="clock"></i>~0:00</span>
+                    <span class="badge badge--outline">Estimated duration</span>
+                  </div>
+                </div>
+                <button type="button" class="btn btn--ghost btn--icon btn--sm" id="audioCloseBtn" aria-label="Close audio preview"><i data-lucide="x"></i></button>
+              </div>
+              <div class="progress" role="progressbar" aria-label="Audio preview progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                <div class="progress__bar" id="dashAudioBar"></div>
+              </div>
+              <p class="audio-result__status" id="dashAudioStatus" role="status">Ready to play.</p>
+              <div class="audio-result__controls">
+                <button type="button" class="btn btn--primary btn--sm" id="dashAudioPlay"><i data-lucide="play"></i><span>Play</span></button>
+                <button type="button" class="btn btn--secondary btn--sm" id="dashAudioPause" disabled><i data-lucide="pause"></i><span>Pause</span></button>
+                <button type="button" class="btn btn--secondary btn--sm" id="dashAudioResume" disabled><i data-lucide="play-circle"></i><span>Resume</span></button>
+                <button type="button" class="btn btn--secondary btn--sm" id="dashAudioStop" disabled><i data-lucide="square"></i><span>Stop</span></button>
+              </div>
+            </div>
+          </section>
+
+          <!-- ===== Photo OCR ===== -->
+          <section class="card tool-card card--pad span-5" id="photo" aria-labelledby="photoTitle">
+            <div class="card__header">
+              <div class="card__title-row">
+                <span class="card__icon"><i data-lucide="image"></i></span>
+                <div>
+                  <h2 class="card__title" id="photoTitle">Photo</h2>
+                  <p class="card__desc">Add a photo of a page, extract text with simulated OCR, then listen.</p>
+                </div>
+              </div>
+              <span class="badge badge--warning badge--outline">Simulated OCR</span>
+            </div>
+
+            <div class="image-stage">
+              <div class="dropzone" id="imageDropzone">
+                <input class="dropzone__input" id="imageFileInput" type="file" accept="image/*" aria-label="Choose a photo of a page (JPG, PNG or WEBP, up to 8 MB)">
+                <span class="dropzone__icon"><i data-lucide="image-plus"></i></span>
+                <p class="dropzone__title">Drag and drop an image here <span>or browse</span></p>
+                <p class="dropzone__hint">JPG, PNG or WEBP · maximum 8 MB</p>
+                <span class="btn btn--secondary btn--sm dropzone__browse" aria-hidden="true"><i data-lucide="folder-open"></i>Choose image</span>
+              </div>
+
+              <div class="image-preview" id="imagePreview" hidden>
+                <img id="imagePreviewImg" alt="Selected page photo preview">
+                <div class="image-preview__bar">
+                  <div class="image-preview__name">
+                    <strong id="imageName">page-image</strong>
+                    <span id="imageMeta">0 KB</span>
+                  </div>
+                  <div class="image-preview__actions">
+                    <button type="button" class="btn btn--secondary btn--sm" id="replaceImageBtn"><i data-lucide="refresh-cw"></i><span>Replace</span></button>
+                    <button type="button" class="btn btn--ghost btn--sm" id="removeImageBtn"><i data-lucide="trash-2"></i><span>Remove</span></button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <p class="file-status" id="imageStatus" role="status" aria-live="polite"></p>
+
+            <div class="photo-actions">
+              <button type="button" class="btn btn--primary" id="extractBtn" disabled><i data-lucide="scan-text"></i><span>Extract Text</span></button>
+              <button type="button" class="btn btn--secondary" id="photoReadBtn" disabled><i data-lucide="volume-2"></i><span>Read Aloud</span></button>
+            </div>
+
+            <div class="ocr-output" id="ocrOutput" hidden aria-live="polite">
+              <div class="ocr-output__head">
+                <span class="ocr-output__title"><i data-lucide="file-text"></i>Recognized text</span>
+                <span class="badge badge--warning badge--outline">Simulated OCR</span>
+              </div>
+              <div class="ocr-output__body" id="ocrBody"></div>
+              <div class="ocr-output__foot">
+                <i data-lucide="triangle-alert"></i>
+                <span>Simulated demo text, not a real OCR result. Words in <mark>highlight</mark> show how low-confidence words are marked for review.</span>
+              </div>
+            </div>
+          </section>
+
+          <!-- ===== About link card ===== -->
+          <article class="card link-card span-6" aria-labelledby="aboutCardTitle">
+            <span class="link-card__icon"><i data-lucide="book-open"></i></span>
+            <h2 class="link-card__title" id="aboutCardTitle">About SmartRead AI</h2>
+            <p class="link-card__text">A reading assistant for students, older readers and anyone who finds listening easier than reading. Learn how the demo works, which parts are real and what it cannot do yet.</p>
+            <div class="link-card__chips">
+              <span class="chip">Purpose</span>
+              <span class="chip">How it works</span>
+              <span class="chip">Accessibility</span>
+              <span class="chip">Limitations</span>
+            </div>
+            <a class="link-card__cta" href="about.html"><span>Read about the project</span><i data-lucide="arrow-right"></i></a>
+          </article>
+
+          <!-- ===== FAQ link card ===== -->
+          <article class="card link-card span-6" aria-labelledby="faqCardTitle">
+            <span class="link-card__icon"><i data-lucide="circle-help"></i></span>
+            <h2 class="link-card__title" id="faqCardTitle">Frequently asked questions</h2>
+            <p class="link-card__text">Quick answers about languages, OCR accuracy, blurred pages, automatic page detection, duplicate-page alerts and handwriting.</p>
+            <div class="faq-preview">
+              <a class="faq-preview__item" href="faq.html#q-languages"><i data-lucide="languages"></i><span>Which languages can SmartRead AI read?</span></a>
+              <a class="faq-preview__item" href="faq.html#q-duplicate"><i data-lucide="copy-check"></i><span>How do duplicate-page alerts work?</span></a>
+              <a class="faq-preview__item" href="faq.html#q-handwriting"><i data-lucide="pen-line"></i><span>Can it read handwriting?</span></a>
+            </div>
+            <a class="link-card__cta" href="faq.html"><span>Open all questions</span><i data-lucide="arrow-right"></i></a>
+          </article>
+        </div>
+      </main>
+
+      <footer class="app-footer">
+        <span>SmartRead AI · Frontend demo</span>
+        <span>OCR, page detection and chat are simulated. No server or database is connected.</span>
+      </footer>
+    </div>
+  </div>
+
+  <noscript>
+    <p style="text-align:center; padding:24px;">JavaScript is needed to use the dashboard.</p>
+  </noscript>
+</body>
+</html>

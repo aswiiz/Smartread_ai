@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en" data-text-size="md">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#130e0a">
+  <meta name="description" content="SmartRead AI is a demo multilingual reading assistant that turns book pages into spoken audio.">
+  <title>SmartRead AI · Starting</title>
+  <link rel="icon" type="image/svg+xml" href="assets/images/logo.svg?v=6">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Sans+Malayalam:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/main.css?v=6">
+  <link rel="stylesheet" href="css/responsive.css?v=6">
+  <script src="assets/icons/lucide.min.js?v=6" defer></script>
+  <script src="js/app.js?v=6" defer></script>
+  <script src="js/navigation.js?v=6" defer></script>
+</head>
+<body data-page="boot">
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <main class="boot" id="main">
+    <div class="boot__inner">
+      <div class="boot__logo">
+        <img src="assets/images/logo.svg?v=6" alt="">
+        <div class="boot__logo-text">
+          <strong>SmartRead AI</strong>
+          <span>Read anything, hear everything</span>
+        </div>
+      </div>
+
+      <!-- Animated open book: the top page flips in a loop -->
+      <svg class="boot__book" viewBox="0 0 200 128" aria-hidden="true" focusable="false">
+        <rect x="40" y="84" width="120" height="20" rx="7" class="book-cover"/>
+        <path d="M100 34 C80 24 58 21 38 28 V84 C58 78 80 81 100 92 Z" class="book-page book-page--back"/>
+        <path d="M100 34 C120 24 142 21 162 28 V84 C142 78 120 81 100 92 Z" class="book-page book-page--back"/>
+        <path d="M52 40c12-2 24 0 36 6M52 52c12-2 24 0 36 6M52 64c12-2 24 0 36 6" class="book-line" fill="none"/>
+        <path d="M100 34 C120 24 142 21 162 28 V84 C142 78 120 81 100 92 Z" class="book-page"/>
+        <path d="M112 40c12-2 24 0 36 6M112 52c12-2 24 0 36 6M112 64c12-2 24 0 36 6" class="book-line" fill="none"/>
+        <path d="M100 34 V92" class="book-spine" fill="none"/>
+      </svg>
+
+      <div class="boot__wave" aria-hidden="true">
+        <span></span><span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span><span></span>
+      </div>
+
+      <h1 class="boot__title">SmartRead AI</h1>
+      <p class="boot__message" id="bootMessage" role="status" aria-live="polite">Initializing application.</p>
+
+      <div class="boot__progress">
+        <div class="boot__track" id="bootProgress" role="progressbar" aria-label="Startup progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="6">
+          <div class="boot__bar" id="bootBar" style="width: 6%"></div>
+        </div>
+        <div class="boot__meta">
+          <span id="bootStep">Step 1 of 4</span>
+          <strong id="bootPercent">6%</strong>
+        </div>
+      </div>
+
+      <p class="boot__hint">
+        <i data-lucide="shield-check"></i>
+        <span>Demo edition. Everything runs in your browser.</span>
+      </p>
+    </div>
+  </main>
+
+  <noscript>
+    <p style="text-align:center; padding:24px; color:#f8f1e7;">JavaScript is needed to start SmartRead AI. Enable JavaScript and reload this page.</p>
+  </noscript>
+</body>
+</html>

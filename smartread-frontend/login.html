@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en" data-text-size="md">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#130e0a">
+  <meta name="description" content="Log in or create a demo account for SmartRead AI, a multilingual reading assistant.">
+  <title>Log in · SmartRead AI</title>
+  <link rel="icon" type="image/svg+xml" href="assets/images/logo.svg?v=6">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Sans+Malayalam:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/main.css?v=6">
+  <link rel="stylesheet" href="css/auth.css?v=6">
+  <link rel="stylesheet" href="css/responsive.css?v=6">
+  <script src="assets/icons/lucide.min.js?v=6" defer></script>
+  <script src="js/app.js?v=6" defer></script>
+  <script src="js/navigation.js?v=6" defer></script>
+  <script src="js/auth.js?v=6" defer></script>
+  <script src="js/chatbot.js?v=6" defer></script>
+</head>
+<body class="auth-page" data-page="auth" data-chat="true">
+  <a class="skip-link" href="#authPanel">Skip to the login form</a>
+
+  <main class="auth-layout">
+    <!-- Brand story panel (desktop) -->
+    <section class="auth-showcase" aria-label="About SmartRead AI">
+      <div class="auth-showcase__brand">
+        <a class="brand" href="index.html" aria-label="SmartRead AI home">
+          <img class="brand__logo" src="assets/images/logo.svg?v=6" alt="">
+          <span class="brand__name">SmartRead AI<small>Reading assistant</small></span>
+        </a>
+        <span class="auth-showcase__tag"><i data-lucide="sparkles"></i>Demo edition</span>
+      </div>
+
+      <div class="auth-showcase__body">
+        <span class="auth-showcase__eyebrow">Multilingual reading assistant</span>
+        <h1 class="auth-showcase__title">Turn any printed page into <em>clear audio.</em></h1>
+        <p class="auth-showcase__text">Point a camera at a book. SmartRead AI detects the page, extracts the text, and reads it aloud in Malayalam, English or Hindi — while your eyes stay on the page.</p>
+
+        <figure class="auth-showcase__visual">
+          <img src="assets/images/camera-reading.svg?v=6" alt="Illustration of a camera scanning an open book and turning the text into audio." width="560" height="380">
+        </figure>
+
+        <ul class="auth-showcase__points">
+          <li><i data-lucide="scan-line"></i><span>Hands-free page detection with a steady 5-second capture timer.</span></li>
+          <li><i data-lucide="scan-text"></i><span>Clean reading text with low-confidence words marked for review.</span></li>
+          <li><i data-lucide="volume-2"></i><span>Simple audio controls for speed, volume and moving between pages.</span></li>
+        </ul>
+      </div>
+
+      <div class="auth-showcase__foot">
+        <div class="auth-langs" aria-label="Supported languages">
+          <span>English</span><span>മലയാളം</span><span>हिन्दी</span>
+        </div>
+        <span class="auth-showcase__note">Demo interface. No server is connected.</span>
+      </div>
+    </section>
+
+    <!-- Auth panel -->
+    <section class="auth-panel" id="authPanel" aria-label="Account access">
+      <div class="auth-panel__inner">
+        <div class="auth-panel__mobile-brand">
+          <a class="brand" href="index.html" aria-label="SmartRead AI home">
+            <img class="brand__logo" src="assets/images/logo.svg?v=6" alt="">
+            <span class="brand__name">SmartRead AI<small>Reading assistant</small></span>
+          </a>
+          <span class="auth-showcase__tag"><i data-lucide="sparkles"></i>Demo</span>
+        </div>
+
+        <div class="auth-card page-enter">
+          <div class="auth-card__head">
+            <h1 class="auth-card__title">Welcome to SmartRead AI</h1>
+            <p class="auth-card__sub">Log in or create a demo account to start listening to your pages.</p>
+          </div>
+
+          <!-- Inline notice for redirects: session needed, signed out, etc. -->
+          <div class="auth-notice" id="authNotice" aria-live="polite"></div>
+
+          <!-- Login / Sign up switch -->
+          <div class="auth-switch" id="authSwitch" data-mode="login" role="tablist" aria-label="Choose login or sign up">
+            <span class="auth-switch__thumb" aria-hidden="true"></span>
+            <button type="button" class="auth-switch__btn" id="tabLogin" role="tab" aria-selected="true" aria-controls="loginForm" data-auth-mode="login">Log in</button>
+            <button type="button" class="auth-switch__btn" id="tabSignup" role="tab" aria-selected="false" aria-controls="signupForm" data-auth-mode="signup" tabindex="-1">Sign up</button>
+          </div>
+
+          <div class="auth-forms" id="authForms">
+            <!-- Login form -->
+            <form class="auth-form" id="loginForm" role="tabpanel" aria-labelledby="tabLogin" novalidate>
+              <div class="field">
+                <label class="field__label" for="loginIdentity">Email or username</label>
+                <div class="input-wrap">
+                  <i data-lucide="user-round"></i>
+                  <input class="input" id="loginIdentity" name="loginIdentity" type="text" inputmode="email" autocomplete="username" placeholder="you@example.com or username" aria-describedby="loginIdentityError" required>
+                </div>
+                <p class="field__error" id="loginIdentityError" role="alert"></p>
+              </div>
+
+              <div class="field">
+                <label class="field__label" for="loginPassword">Password</label>
+                <div class="input-wrap input-wrap--action">
+                  <i data-lucide="lock-keyhole"></i>
+                  <input class="input" id="loginPassword" name="loginPassword" type="password" autocomplete="current-password" placeholder="Enter your password" minlength="6" aria-describedby="loginPasswordError" required>
+                  <button type="button" class="input-action" data-toggle-password="loginPassword" aria-label="Show password" aria-pressed="false"><i data-lucide="eye"></i></button>
+                </div>
+                <p class="field__error" id="loginPasswordError" role="alert"></p>
+              </div>
+
+              <div class="auth-form__row">
+                <label class="check" for="rememberMe">
+                  <input type="checkbox" id="rememberMe" name="rememberMe">
+                  <span>Remember me</span>
+                </label>
+                <button type="button" class="link-btn" id="forgotBtn" aria-expanded="false" aria-controls="forgotNotice">Forgot password?</button>
+              </div>
+
+              <div id="forgotNotice" hidden></div>
+
+              <button type="submit" class="btn btn--primary btn--lg btn--block" id="loginSubmit">
+                <i data-lucide="log-in"></i><span>Log in</span>
+              </button>
+            </form>
+
+            <!-- Sign up form -->
+            <form class="auth-form" id="signupForm" role="tabpanel" aria-labelledby="tabSignup" aria-hidden="true" novalidate>
+              <div class="field">
+                <label class="field__label" for="signupUsername">Username</label>
+                <div class="input-wrap">
+                  <i data-lucide="user-round"></i>
+                  <input class="input" id="signupUsername" name="signupUsername" type="text" autocomplete="username" placeholder="e.g. reading_fan" maxlength="24" aria-describedby="signupUsernameHint signupUsernameError" required>
+                </div>
+                <p class="field__hint" id="signupUsernameHint">3–24 characters. Letters, numbers and underscores.</p>
+                <p class="field__error" id="signupUsernameError" role="alert"></p>
+              </div>
+
+              <div class="field">
+                <label class="field__label" for="signupPassword">Password</label>
+                <div class="input-wrap input-wrap--action">
+                  <i data-lucide="lock-keyhole"></i>
+                  <input class="input" id="signupPassword" name="signupPassword" type="password" autocomplete="new-password" placeholder="Create a password" aria-describedby="signupPasswordHint signupPasswordError" required>
+                  <button type="button" class="input-action" data-toggle-password="signupPassword" aria-label="Show password" aria-pressed="false"><i data-lucide="eye"></i></button>
+                </div>
+                <p class="field__hint" id="signupPasswordHint">At least 8 characters, with a letter and a number.</p>
+                <p class="field__error" id="signupPasswordError" role="alert"></p>
+              </div>
+
+              <div class="field">
+                <label class="field__label" for="signupConfirm">Confirm password</label>
+                <div class="input-wrap input-wrap--action">
+                  <i data-lucide="shield-check"></i>
+                  <input class="input" id="signupConfirm" name="signupConfirm" type="password" autocomplete="new-password" placeholder="Repeat your password" aria-describedby="signupConfirmError" required>
+                  <button type="button" class="input-action" data-toggle-password="signupConfirm" aria-label="Show password" aria-pressed="false"><i data-lucide="eye"></i></button>
+                </div>
+                <p class="field__error" id="signupConfirmError" role="alert"></p>
+              </div>
+
+              <button type="submit" class="btn btn--primary btn--lg btn--block" id="signupSubmit">
+                <i data-lucide="user-plus"></i><span>Create account</span>
+              </button>
+            </form>
+          </div>
+
+          <!-- Guest access, available in both modes -->
+          <div class="auth-guest">
+            <div class="auth-divider">or</div>
+            <button type="button" class="btn btn--secondary btn--block" id="guestBtn">
+              <i data-lucide="user-round"></i><span>Continue as Guest</span>
+            </button>
+          </div>
+
+          <div class="auth-demo-note">
+            <i data-lucide="info"></i>
+            <div><strong>Demo only.</strong> No account is created on a server. Any valid email or username and a 6+ character password opens the demo. Data stays in this browser.</div>
+          </div>
+        </div>
+
+        <p class="auth-panel__foot">
+          <a href="about.html">About SmartRead AI</a> · <a href="faq.html">FAQ</a> · <a href="settings.html">Settings</a><br>
+          Prototype interface for demonstration. OCR, readiness checks and chat replies are simulated.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <noscript>
+    <p style="text-align:center; padding:24px;">JavaScript is needed to use this demo login.</p>
+  </noscript>
+</body>
+</html>

@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en" data-text-size="md">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#130e0a">
+  <meta name="description" content="SmartRead AI FAQ: languages, OCR accuracy, blurred pages, automatic page detection, duplicate-page alerts, handwriting and more.">
+  <title>FAQ · SmartRead AI</title>
+  <link rel="icon" type="image/svg+xml" href="assets/images/logo.svg?v=6">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Sans+Malayalam:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/main.css?v=6">
+  <link rel="stylesheet" href="css/responsive.css?v=6">
+  <script src="assets/icons/lucide.min.js?v=6" defer></script>
+  <script src="js/app.js?v=6" defer></script>
+  <script src="js/navigation.js?v=6" defer></script>
+</head>
+<body data-page="faq" data-auth="required">
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <div class="app-shell">
+    <!-- ============ Sidebar ============ -->
+    <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+      <div class="sidebar__brand">
+        <a class="brand" href="dashboard.html" aria-label="SmartRead AI dashboard">
+          <img class="brand__logo" src="assets/images/logo.svg?v=6" alt="">
+          <span class="brand__name">SmartRead AI<small>Reading assistant</small></span>
+        </a>
+      </div>
+
+      <p class="sidebar__label">Workspace</p>
+      <nav class="sidebar__nav" aria-label="Primary navigation">
+        <a class="nav-item" href="dashboard.html"><i data-lucide="layout-dashboard"></i><span>Dashboard</span></a>
+        <a class="nav-item" href="about.html"><i data-lucide="info"></i><span>About</span></a>
+        <a class="nav-item" href="faq.html" aria-current="page"><i data-lucide="circle-help"></i><span>FAQ</span></a>
+        <a class="nav-item" href="settings.html"><i data-lucide="settings"></i><span>Settings</span></a>
+        <button type="button" class="nav-item" data-action="profile"><i data-lucide="user-round"></i><span>User Profile</span></button>
+      </nav>
+      <div class="sidebar__divider"></div>
+      <button type="button" class="nav-item nav-item--logout" data-action="logout"><i data-lucide="log-out"></i><span>Logout</span></button>
+
+      <div class="sidebar__spacer"></div>
+
+      <div class="sidebar__footer">
+        <div class="sidebar__tip">
+          <strong><i data-lucide="flask-conical"></i>Demo mode</strong>
+          OCR, page detection and chat replies are simulated. Camera and speech use real browser features when available.
+        </div>
+        <button type="button" class="sidebar-profile" data-action="profile" aria-label="Open user profile">
+          <span class="avatar" data-user-initial aria-hidden="true">G</span>
+          <span class="sidebar-profile__meta">
+            <span class="sidebar-profile__name" data-user-name>Guest Reader</span>
+            <span class="sidebar-profile__role" data-user-role>Guest session</span>
+          </span>
+          <i data-lucide="chevron-right"></i>
+        </button>
+      </div>
+    </aside>
+    <div class="sidebar-backdrop" id="sidebarBackdrop" aria-hidden="true"></div>
+
+    <div class="app-main">
+      <!-- ============ Mobile top nav ============ -->
+      <header class="topbar">
+        <div class="topbar__left">
+          <button type="button" class="btn btn--ghost btn--icon" data-action="sidebar-toggle" aria-label="Open navigation menu" aria-controls="sidebar" aria-expanded="false">
+            <i data-lucide="menu"></i>
+          </button>
+          <a class="brand" href="dashboard.html" aria-label="SmartRead AI dashboard">
+            <img class="brand__logo" src="assets/images/logo.svg?v=6" alt="">
+            <span class="brand__name">SmartRead AI</span>
+          </a>
+        </div>
+        <button type="button" class="topbar__avatar" data-action="profile" aria-label="Open user profile">
+          <span class="avatar" data-user-initial aria-hidden="true">G</span>
+        </button>
+      </header>
+
+      <!-- ============ Main ============ -->
+      <main class="page page--narrow page-enter" id="main">
+        <header class="page-head">
+          <div>
+            <span class="eyebrow"><i data-lucide="circle-help"></i>Help centre</span>
+            <h1 class="page-title">Frequently asked questions</h1>
+            <p class="page-subtitle">Short, honest answers about what works, what is simulated and what to do when something does not behave as expected.</p>
+          </div>
+          <span class="badge badge--outline"><i data-lucide="flask-conical"></i>Demo edition</span>
+        </header>
+
+        <div class="faq-toolbar">
+          <div class="faq-search">
+            <label class="sr-only" for="faqSearch">Search frequently asked questions</label>
+            <i data-lucide="search"></i>
+            <input class="input" id="faqSearch" type="search" placeholder="Search questions, e.g. OCR, blurred, duplicate, handwriting…" autocomplete="off" aria-controls="faqGroups" aria-describedby="faqResultNote">
+            <button type="button" class="faq-search__clear" id="faqSearchClear" aria-label="Clear search" hidden><i data-lucide="x"></i></button>
+          </div>
+          <div class="faq-filters" role="group" aria-label="Filter questions by category">
+            <button type="button" class="chip" data-faq-filter="all" aria-pressed="true">All <span class="tab__count" data-faq-count="all">19</span></button>
+            <button type="button" class="chip" data-faq-filter="general" aria-pressed="false">General <span class="tab__count" data-faq-count="general">3</span></button>
+            <button type="button" class="chip" data-faq-filter="camera" aria-pressed="false">Camera <span class="tab__count" data-faq-count="camera">3</span></button>
+            <button type="button" class="chip" data-faq-filter="ocr" aria-pressed="false">OCR <span class="tab__count" data-faq-count="ocr">4</span></button>
+            <button type="button" class="chip" data-faq-filter="languages" aria-pressed="false">Languages <span class="tab__count" data-faq-count="languages">3</span></button>
+            <button type="button" class="chip" data-faq-filter="audio" aria-pressed="false">Audio <span class="tab__count" data-faq-count="audio">3</span></button>
+            <button type="button" class="chip" data-faq-filter="troubleshooting" aria-pressed="false">Troubleshooting <span class="tab__count" data-faq-count="troubleshooting">3</span></button>
+          </div>
+          <p class="faq-result-note" id="faqResultNote" role="status" aria-live="polite">Showing all 19 questions.</p>
+        </div>
+
+        <div class="empty-state" id="faqEmpty" hidden style="margin-bottom: 24px;">
+          <span class="empty-state__icon"><i data-lucide="search"></i></span>
+          <strong>No matching questions</strong>
+          <p>Try a shorter word, check the spelling, or choose “All” to see every category again.</p>
+        </div>
+
+        <div class="faq-groups" id="faqGroups">
+          <!-- ================= General ================= -->
+          <section class="faq-group" data-faq-group="general" aria-labelledby="faqGeneralTitle">
+            <div class="faq-group__head">
+              <span class="faq-group__icon"><i data-lucide="compass"></i></span>
+              <h2 id="faqGeneralTitle">General</h2>
+              <span class="faq-group__count">3 questions</span>
+            </div>
+            <div class="accordion">
+              <div class="accordion__item" id="q-what" data-faq-item data-category="general">
+                <h3><button type="button" class="accordion__trigger" id="q-what-btn" aria-expanded="false" aria-controls="q-what-panel"><span class="accordion__question">What is SmartRead AI?</span><i data-lucide="chevron-down"></i></button></h3>
+                <div class="accordion__panel" id="q-what-panel" role="region" aria-labelledby="q-what-btn" inert><div class="accordion__inner"><div class="accordion__content">
+                  <p>SmartRead AI is a frontend-only prototype of a multilingual reading assistant. You point a camera at a printed page, and the interface shows how the page can be detected, its text extracted and then read aloud in Malayalam, English or Hindi.</p>
+                  <p>It also includes an Upload Text tool, a Photo tool with simulated OCR, Live Reading, Settings and this FAQ. It is a demonstration of the interface and flow, not a finished reading product.</p>
+                </div></div></div>
+              </div>
+
+              <div class="accordion__item" id="q-demo" data-faq-item data-category="general">
+                <h3><button type="button" class="accordion__trigger" id="q-demo-btn" aria-expanded="false" aria-controls="q-demo-panel"><span class="accordion__question">Is this a real product or a demo?</span><i data-lucide="chevron-down"></i></button></h3>
+                <div class="accordion__panel" id="q-demo-panel" role="region" aria-labelledby="q-demo-btn" inert><div class="accordion__inner"><div class="accordion__content">
+                  <p>It is a demo. There is no Django backend, API, database or authentication server. Some browser features are real, and the rest is clearly labelled as simulated:</p>
+                  <ul>
+                    <li><strong>Real browser features:</strong> camera access through getUserMedia, speech through the Web Speech API when a matching voice exists, and preferences saved with localStorage.</li>
+                    <li><strong>Simulated:</strong> OCR text, page detection, motion and duplicate checks, readiness results, audio timing when no voice exists, and the helper chat replies.</li>
+                  </ul>
+                </div></div></div>
+              </div>
+
+              <div class="accordion__item" id="q-account" data-faq-item data-category="general">
+                <h3><button type="button" class="accordion__trigger" id="q-account-btn" aria-expanded="false" aria-controls="q-account-panel"><span class="accordion__question">Do I need an account to try it?</span><i data-lucide="chevron-down"></i></button></h3>
+                <div class="accordion__panel" id="q-account-panel" role="region" aria-labelledby="q-account-btn" inert><div class="accordion__inner"><div class="accordion__content">
+                  <p>No. Choose <strong>Continue as Guest</strong> on the login screen to enter the demo at once. The login and signup forms are also demos: any valid email or username with a 6+ character password works, and nothing is sent to a server.</p>
+                  <p>“Remember me” stores only your email or username in this browser, never your password. Logging out clears the demo session but keeps your settings.</p>
+                </div></div></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- ================= Camera ================= -->
+          <section class="faq-group" data-faq-group="camera" aria-labelledby="faqCameraTitle">
+            <div class="faq-group__head">
+              <span class="faq-group__icon"><i data-lucide="video"></i></span>
+              <h2 id="faqCameraTitle">Camera</h2>
+              <span class="faq-group__count">3 questions</span>
+            </div>
+            <div class="accordion">
+              <div class="accordion__item" id="q-page-detection" data-faq-item data-category="camera">
+                <h3><button type="button" class="accordion__trigger" id="q-page-detection-btn" aria-expanded="false" aria-controls="q-page-detection-panel"><span class="accordion__question">How does automatic page detection work?</span><i data-lucide="chevron-down"></i></button></h3>
+                <div class="accordion__panel" id="q-page-detection-panel" role="region" aria-labelledby="q-page-detection-btn" inert><div class="accordion__inner"><div class="accordion__content">
+                  <p>Open Live Reading and the app starts searching for a page. In this demo the detection itself is simulated: after about one second a page outline appears, the status changes to <strong>Page detected</strong>, and the 5.0-second stability timer starts automatically.</p>
+                  <p>When a page finishes, the app waits for you. Select <strong>Simulate next page</strong> and the same automatic flow runs for the next page. If your camera is live, your real video stays in the preview; the outline around it is still a simulated guide.</p>
+                </div></div></div>
+              </div>
+
+              <div class="accordion__item" id="q-camera-denied" data-faq-item data-category="camera">
+                <h3><button type="button" class="accordion__trigger" id="q-camera-denied-btn" aria-expanded="false" aria-controls="q-camera-denied-panel"><span class="accordion__question">The camera did not start or permission was denied. What now?</span><i data-lucide="chevron-down"></i></button></h3>
+                <div class="accordion__panel" id="q-camera-denied-panel" role="region" aria-labelledby="q-camera-denied-btn" inert><div class="accordion__inner"><div class="accordion__content">
+                  <p>Nothing breaks. Live Reading shows a clearly labelled <strong>simulated page preview</strong>, the header indicator changes to “Simulated preview”, and the full workflow still works with demo pages.</p>
+                  <ul>
+                    <li>Use the refresh button on the preview to ask for camera access again.</li>
+                    <li>Check the site permission in your browser’s address bar. Camera access usually needs HTTPS or localhost.</li>
+                    <li>Close other apps that may be using the camera, then refresh the camera again.</li>
+                  </ul>
+                </div></div></div>
+              </div>
+
+              <div class="accordion__item" id="q-duplicate" data-faq-item data-category="camera">
+                <h3><button type="button" class="accordion__trigger" id="q-duplicate-btn" aria-expanded="false" aria-controls="q-duplicate-panel"><span class="accordion__question">How do duplicate-page alerts work?</span><i data-lucide="chevron-down"></i></button></h3>
+                <div class="accordion__panel" id="q-duplicate-panel" role="region" aria-labelledby="q-duplicate-btn" inert><div class="accordion__inner"><div class="accordion__content">
+                  <p>After a page has been read, the app waits for a new page. If the page in view looks the same as the one just read, the duplicate check stops it before OCR or audio starts. A warning appears in the preview, the status panel shows <strong>Duplicate of Page X · skipped</strong>, and a note above the extracted text explains what happened.</p>
+                  <p>In this demo, choose <strong>Scan same page</strong> from the waiting panel to see the alert. The same text is not extracted again and the audio is not replayed. Choose <strong>Simulate next page</strong> to continue normally.</p>
+                </div></div></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- ================= OCR ================= -->
+          <section class="faq-group" data-faq-group="ocr" aria-labelledby="faqOcrTitle">
+            <div class="faq-group__head">
+              <span class="faq-group__icon"><i data-lucide="scan-text"></i></span>
+              <h2 id="faqOcrTitle">OCR</h2>
+              <span class="faq-group__count">4 questions</span>
+            </div>
+            <div class="accordion">
+              <div class="accordion__item" id="q-ocr-real" data-faq-item data-category="ocr">
+                <h3><button type="button" class="accordion__trigger" id="q-ocr-real-btn" aria-expanded="false" aria-controls="q-ocr-real-panel"><span class="accordion__question">Does the app really read the words in my photo or camera image?</span><i data-lucide="chevron-down"></i></button></h3>
+                <div class="accordion__panel" id="q-ocr-real-panel" role="region" aria-labelledby="q-ocr-real-btn" inert><div class="accordion__inner"><div class="accordion__content">
+                  <p>No. OCR (optical character recognition) is simulated in both the Photo card and Live Reading. The app shows your uploaded image and then returns a sample passage in the selected language. It does not analyse the pixels of the image.</p>
+                  <p>No OCR library or cloud service is connected. Every OCR result is labelled “Simulated” or “Simulated OCR”.</p>
+                </div></div></div>
+              </div>
+
+              <div class="accordion__item" id="q-ocr-accuracy" data-faq-item data-category="ocr">
+                <h3><button type="button" class="accordion__trigger" id="q-ocr-accuracy-btn" aria-expanded="false" aria-controls="q-ocr-accuracy-panel"><span class="accordion__question">How accurate is the OCR?</span><i data-lucide="chevron-down"></i></button></h3>
+                <div class="accordion__panel" id="q-ocr-accuracy-panel" role="region" aria-labelledby="q-ocr-accuracy-btn" inert><div class="accordion__inner"><div class="accordion__content">
+                  <p>There is no measured accuracy, because this demo has no real OCR engine. The highlighted “low-confidence” words and the unreadable-section warnings are fixed parts of the demo pages, shown so you can see how a real system would ask for review.</p>
+                  <p>A production version would need testing with real pages in Malayalam, English and Hindi, across different fonts, paper colours and lighting conditions.</p>
+                </div></div></div>
+              </div>
+
+              <div class="accordion__item" id="q-blurred" data-faq-item data-category="ocr">
+                <h3><button type="button" class="accordion__trigger" id="q-blurred-btn" aria-expanded="false" aria-controls="q-blurred-panel"><span class="accordion__question">What happens with blurred, dark or curved pages?</span><i data-lucide="chevron-down"></i></button></h3>
+                <div class="accordion__panel" id="q-blurred-panel" role="region" aria-labelledby="q-blurred-btn" inert><div class="accordion__inner"><div class="accordion__content">
+                  <p>A real reader should warn you instead of inventing words. The demo shows this pattern: unclear words are highlighted, and each demo page includes a clearly labelled unreadable-section warning.</p>
+                  <ul>
+                    <li>Use even light and avoid shadows from your hand or phone.</li>
+                    <li>Flatten curved pages and keep the whole page inside the overlay corners.</li>
+                    <li>Hold still until the stability timer reaches 5.0s, then use <strong>Restart current page</strong> if needed.</li>
+                  </ul>
+                </div></div></div>
+              </div>
+
+              <div class="accordion__item" id="q-handwriting" data-faq-item data-category="ocr">
+                <h3><button type="button" class="accordion__trigger" id="q-handwriting-btn" aria-expanded="false" aria-controls="q-handwriting-panel"><span class="accordion__question">Can SmartRead AI read handwriting?</span><i data-lucide="chevron-down"></i></button></h3>
+                <div class="accordion__panel" id="q-handwriting-panel" role="region" aria-labelledby="q-handwriting-btn" inert><div class="accordion__inner"><div class="accordion__content">
+                  <p>Not in this demo. It returns printed-style sample text even if your photo contains handwriting. Handwriting is also listed as a limitation for the planned OCR: cursive joins, personal letter shapes, corrections and mixed-language notes are hard for OCR engines to read reliably.</p>
+                  <p>For now, use clear printed pages, or paste typed text into Upload Text.</p>
+                </div></div></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- ================= Languages ================= -->
+          <section class="faq-group" data-faq-group="languages" aria-labelledby="faqLanguagesTitle">
+            <div class="faq-group__head">
+              <span class="faq-group__icon"><i data-lucide="languages"></i></span>
+              <h2 id="faqLanguagesTitle">Languages</h2>
+              <span class="faq-group__count">3 questions</span>
+            </div>
+            <div class="accordion">
+              <div class="accordion__item" id="q-languages" data-faq-item data-category="languages">
+                <h3><button type="button" class="accordion__trigger" id="q-languages-btn" aria-expanded="false" aria-controls="q-languages-panel"><span class="accordion__question">Which languages can SmartRead AI read?</span><i data-lucide="chevron-down"></i></button></h3>
+                <div class="accordion__panel" id="q-languages-panel" role="region" aria-labelledby="q-languages-btn" inert><div class="accordion__inner"><div class="accordion__content">
+                  <p>SmartRead AI supports <strong>Malayalam (മലയാളം)</strong>, <strong>English</strong> and <strong>Hindi (हिन्दी)</strong>. Change the language in Settings. The choice sets the typeface, the demo passages used by Live Reading and Photo, and the speech language.</p>
+                  <p>After changing the language, open Live Reading again so the new demo pages load. OCR in all three languages is simulated; actual spoken audio depends on which voices your device has installed.</p>
+                </div></div></div>
+              </div>
+
+              <div class="accordion__item" id="q-voice-missing" data-faq-item data-category="languages">
+                <h3><button type="button" class="accordion__trigger" id="q-voice-missing-btn" aria-expanded="false" aria-controls="q-voice-missing-panel"><span class="accordion__question">Why is there no sound for Malayalam or Hindi?</span><i data-lucide="chevron-down"></i></button></h3>
+                <div class="accordion__panel" id="q-voice-missing-panel" role="region" aria-labelledby="q-voice-missing-btn" inert><div class="accordion__inner"><div class="accordion__content">
+                  <p>The Web Speech API can only speak with voices installed by your operating system or browser. Many computers ship with English voices only. If no Malayalam or Hindi voice is found, the demo does not pretend to speak: it shows “Reading · simulated” and runs a clearly labelled timer instead.</p>
+                  <ul>
+                    <li>Open Settings to see which matching voices were found for the chosen language.</li>
+                    <li>Install language voice packs in your operating system or browser, then reload the page.</li>
+                    <li>Try a current version of Chrome or Edge, which often exposes more system voices.</li>
+                  </ul>
+                </div></div></div>
+              </div>
+
+              <div class="accordion__item" id="q-language-per-page" data-faq-item data-category="languages">
+                <h3><button type="button" class="accordion__trigger" id="q-language-per-page-btn" aria-expanded="false" aria-controls="q-language-per-page-panel"><span class="accordion__question">Can I change the language for one page only?</span><i data-lucide="chevron-down"></i></button></h3>
+                <div class="accordion__panel" id="q-language-per-page-panel" role="region" aria-labelledby="q-language-per-page-btn" inert><div class="accordion__inner"><div class="accordion__content">
+                  <p>Not per page. The language is one app-wide setting, used for every demo page, OCR sample and audio preview. To switch, open Settings, choose another language, then return to Live Reading. Your place is not saved, so the reading starts again from Page 1.</p>
+                </div></div></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- ================= Audio ================= -->
+          <section class="faq-group" data-faq-group="audio" aria-labelledby="faqAudioTitle">
+            <div class="faq-group__head">
+              <span class="faq-group__icon"><i data-lucide="headphones"></i></span>
+              <h2 id="faqAudioTitle">Audio</h2>
+              <span class="faq-group__count">3 questions</span>
+            </div>
+            <div class="accordion">
+              <div class="accordion__item" id="q-audio-controls" data-faq-item data-category="audio">
+                <h3><button type="button" class="accordion__trigger" id="q-audio-controls-btn" aria-expanded="false" aria-controls="q-audio-controls-panel"><span class="accordion__question">How do the audio controls in Live Reading work?</span><i data-lucide="chevron-down"></i></button></h3>
+                <div class="accordion__panel" id="q-audio-controls-panel" role="region" aria-labelledby="q-audio-controls-btn" inert><div class="accordion__inner"><div class="accordion__content">
+                  <p>The transport buttons stay disabled until the page text is verified. Then:</p>
+                  <ul>
+                    <li><strong>Play</strong> starts or repeats the current page; <strong>Pause</strong> holds your place and <strong>Resume</strong> continues from there.</li>
+                    <li><strong>Stop</strong> ends playback and resets progress for the current page.</li>
+                    <li><strong>Previous</strong> reloads the last page from your history and reads it.</li>
+                    <li><strong>Next</strong> stops the current audio and starts scanning the next page.</li>
+                    <li><strong>Speed</strong> and <strong>Volume</strong> change how the voice reads.</li>
+                  </ul>
+                  <p>Speech uses the Web Speech API when a matching voice exists. Otherwise the same controls drive a simulated timer, and the status says so.</p>
+                </div></div></div>
+              </div>
+
+              <div class="accordion__item" id="q-speed-volume" data-faq-item data-category="audio">
+                <h3><button type="button" class="accordion__trigger" id="q-speed-volume-btn" aria-expanded="false" aria-controls="q-speed-volume-panel"><span class="accordion__question">Do speed and volume changes apply immediately?</span><i data-lucide="chevron-down"></i></button></h3>
+                <div class="accordion__panel" id="q-speed-volume-panel" role="region" aria-labelledby="q-speed-volume-btn" inert><div class="accordion__inner"><div class="accordion__content">
+                  <p><strong>Speed:</strong> if a page is playing, changing the speed restarts the current page from the beginning at the new speed. If playback is paused or stopped, press Play after choosing the speed. The value is also saved for the next session.</p>
+                  <p><strong>Volume:</strong> the new level is saved at once and applies on the next Play. The dashboard audio preview uses your saved speed and volume when you select Convert to Audio.</p>
+                </div></div></div>
+              </div>
+
+              <div class="accordion__item" id="q-next-page" data-faq-item data-category="audio">
+                <h3><button type="button" class="accordion__trigger" id="q-next-page-btn" aria-expanded="false" aria-controls="q-next-page-panel"><span class="accordion__question">Why does the audio stop at the end of a page and wait?</span><i data-lucide="chevron-down"></i></button></h3>
+                <div class="accordion__panel" id="q-next-page-panel" role="region" aria-labelledby="q-next-page-btn" inert><div class="accordion__inner"><div class="accordion__content">
+                  <p>One page is read at a time so you have time to turn the physical page. When playback ends, the workflow highlights <strong>Next Page</strong> and a waiting panel appears over the preview.</p>
+                  <p>Choose <strong>Simulate next page</strong> to continue. Press <strong>Play</strong> to hear the current page again, or use <strong>Previous</strong> and <strong>Next</strong> in the audio panel. The demo has three pages per language and loops back to Page 1 after Page 3.</p>
+                </div></div></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- ================= Troubleshooting ================= -->
+          <section class="faq-group" data-faq-group="troubleshooting" aria-labelledby="faqTroubleTitle">
+            <div class="faq-group__head">
+              <span class="faq-group__icon"><i data-lucide="wrench"></i></span>
+              <h2 id="faqTroubleTitle">Troubleshooting</h2>
+              <span class="faq-group__count">3 questions</span>
+            </div>
+            <div class="accordion">
+              <div class="accordion__item" id="q-file-types" data-faq-item data-category="troubleshooting">
+                <h3><button type="button" class="accordion__trigger" id="q-file-types-btn" aria-expanded="false" aria-controls="q-file-types-panel"><span class="accordion__question">Why won’t my PDF or DOCX file open in Upload Text?</span><i data-lucide="chevron-down"></i></button></h3>
+                <div class="accordion__panel" id="q-file-types-panel" role="region" aria-labelledby="q-file-types-btn" inert><div class="accordion__inner"><div class="accordion__content">
+                  <p>PDF and DOCX extraction is planned but not built. The format labels mark them as “planned” for that reason. In this demo, Upload Text accepts TXT and MD files up to 1 MB, or up to 12,000 characters pasted into the box.</p>
+                  <p>The Photo card accepts JPG, PNG or WEBP up to 8 MB and returns simulated OCR text. If a file is rejected, a message under the drop zone explains why.</p>
+                </div></div></div>
+              </div>
+
+              <div class="accordion__item" id="q-display" data-faq-item data-category="troubleshooting">
+                <h3><button type="button" class="accordion__trigger" id="q-display-btn" aria-expanded="false" aria-controls="q-display-panel"><span class="accordion__question">Text is too small or animations are distracting. Can I change that?</span><i data-lucide="chevron-down"></i></button></h3>
+                <div class="accordion__panel" id="q-display-panel" role="region" aria-labelledby="q-display-btn" inert><div class="accordion__inner"><div class="accordion__content">
+                  <p>Yes. Open <strong>Settings → Display preferences</strong>:</p>
+                  <ul>
+                    <li><strong>Reading text size</strong> switches extracted text and the voice preview between Small, Medium and Large.</li>
+                    <li><strong>Highlight uncertain words</strong> turns the warm confidence highlight on or off.</li>
+                    <li><strong>Reduce motion</strong> stops page fades, the scanning line and most transitions. Your system’s reduced-motion setting is respected even when this is off.</li>
+                  </ul>
+                </div></div></div>
+              </div>
+
+              <div class="accordion__item" id="q-storage" data-faq-item data-category="troubleshooting">
+                <h3><button type="button" class="accordion__trigger" id="q-storage-btn" aria-expanded="false" aria-controls="q-storage-panel"><span class="accordion__question">Settings did not save or the page looks broken. What can I check?</span><i data-lucide="chevron-down"></i></button></h3>
+                <div class="accordion__panel" id="q-storage-panel" role="region" aria-labelledby="q-storage-btn" inert><div class="accordion__inner"><div class="accordion__content">
+                  <ul>
+                    <li>Private windows and strict browser privacy modes can block localStorage. If saving fails, the demo keeps working with default settings for that visit.</li>
+                    <li>Fonts load from Google Fonts. Without internet access the page uses system fallback fonts, so text may look different but still works.</li>
+                    <li>Icons come from a local copy of Lucide in <code>assets/icons</code>. If icons are missing, check that the folder was copied with the project.</li>
+                    <li>To start over, open Settings and choose <strong>Reset to defaults</strong>, or clear this site’s stored data in your browser.</li>
+                  </ul>
+                </div></div></div>
+              </div>
+            </div>
+          </section>
+        </div>
+      </main>
+
+      <footer class="app-footer">
+        <span>SmartRead AI · Frontend demo</span>
+        <span>Still stuck? The helper chat on the Dashboard and login screen can answer common questions.</span>
+      </footer>
+    </div>
+  </div>
+
+  <noscript>
+    <p style="text-align:center; padding:24px;">JavaScript is needed to search and open FAQ answers.</p>
+  </noscript>
+</body>
+</html>
