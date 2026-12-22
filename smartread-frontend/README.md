@@ -96,7 +96,7 @@ smartread-frontend/
 
 All scripts are deferred. Shared code is exposed on a single global namespace, `window.SR`.
 
-Local CSS, JavaScript and image links end with a version query such as `?v=6` to bust browser caches. Paths stay relative and the files are unchanged.
+Local CSS, JavaScript and image links end with a version query such as `?v=7` to bust browser caches. Paths stay relative and the files are unchanged.
 
 ---
 
@@ -208,7 +208,7 @@ Storage keys:
 ## 8. Helper chat
 
 - Appears only on `login.html` and `dashboard.html` (`data-chat="true"` plus a page whitelist check in `chatbot.js`).
-- Uses an owl emoji button, a multicolour gradient (pink, orange, violet, blue) and a demo notice in the header, a visible disclaimer and the welcome message.
+- Uses an owl emoji button, a charcoal panel with restrained burnt-orange accents and a demo notice in the header, a visible disclaimer and the welcome message.
 - Opens and closes with the floating button, the close button or Escape. It closes when you follow a link to another screen, so it is never left open elsewhere.
 - Welcome message, four suggested questions, text input, send button, typing indicator and session history are included.
 - Replies come from ordered keyword rules covering Live Reading and duplicate pages, OCR and handwriting, languages, audio, files and privacy, settings, demo accounts, accessibility, the project and the real-vs-simulated question. Anything else gets a fallback reply that explains the limit.
@@ -219,8 +219,9 @@ Storage keys:
 ## 9. Design system and responsiveness
 
 - One token set in `css/main.css`: colours, spacing (`--space-1`…`--space-12`), radii, typography, shadows, motion and layout sizes.
-- Dark espresso-brown base (`#130e0a` background, `#201711` cards) with warm beige and caramel accents (`#e3bb8a` main accent, `#f2d4ad` bright accent), restrained gradients, subtle borders and shadows, consistent button heights (42px standard, 36px small, 48px large, 44px mobile transport buttons).
-- Typography: Plus Jakarta Sans (UI), Noto Sans Malayalam and Noto Sans Devanagari for reading text.
+- Premium dark editorial palette: charcoal base (`#111214` background, `#0c0d0f` sidebar, `#1b1c20` cards, `#25262a` secondary surface, `#2c2d31` elevated surface), neutral text (`#f5f5f4` primary, `#a1a1aa` secondary, `#71717a` muted, `#9a9aa3` metadata) and burnt orange accents (`#f97316` primary, `#c2410c` deep, `#fdba74` light, `#303136` borders).
+- Gradients are selective: primary buttons use `linear-gradient(135deg, #ea580c, #f97316)`, the Live Reading feature card uses `linear-gradient(135deg, #27170f, #42200f)`, and `linear-gradient(135deg, #7c2d12, #f97316)` is available as a highlight token. Background glows use low-opacity orange radial gradients.
+- Typography: Inter (UI), Noto Sans Malayalam and Noto Sans Devanagari for reading text.
 - Breakpoints in `css/responsive.css`: 1180, 1024, 900, 720, 520 and 400px.
   - **Desktop:** full sticky sidebar, multi-column dashboard and Live Reading grid.
   - **Tablet:** sidebar becomes an off-canvas drawer with a backdrop and top bar; cards use flexible columns; Live Reading stacks the text, audio, progress and workflow panels under the camera.
@@ -262,6 +263,6 @@ Storage keys:
 ## 11. Asset credits
 
 - **Icons:** [Lucide](https://lucide.dev) 0.468.0 (ISC License), stored locally as `assets/icons/lucide.min.js` so icons work offline.
-- **Fonts:** Plus Jakarta Sans, Noto Sans Malayalam and Noto Sans Devanagari via [Google Fonts](https://fonts.google.com) (SIL Open Font License).
+- **Fonts:** Inter, Noto Sans Malayalam and Noto Sans Devanagari via [Google Fonts](https://fonts.google.com) (SIL Open Font License).
 - **Illustrations and logo:** original SVG files created for this project in `assets/images/`.
 - No UI framework, CSS framework, OCR library, chatbot SDK or backend is used.

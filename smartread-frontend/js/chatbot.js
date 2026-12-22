@@ -43,7 +43,7 @@
     {
       name: 'languages',
       test: /\b(malayalam|english|hindi|language|languages|malayali|hindi voice|ml|hi)\b/i,
-      reply: "SmartRead AI supports three languages: English, Malayalam (മലയാളം) and Hindi (हिन्दी). Change the language in Settings. The reading text then uses the right typeface: Plus Jakarta Sans for English, Noto Sans Malayalam and Noto Sans Devanagari for the Indian languages. Speech quality depends on which voices are installed on your device."
+      reply: "SmartRead AI supports three languages: English, Malayalam (മലയാളം) and Hindi (हिन्दी). Change the language in Settings. The reading text then uses the right typeface: Inter for English, Noto Sans Malayalam and Noto Sans Devanagari for the Indian languages. Speech quality depends on which voices are installed on your device."
     },
     {
       name: 'audio',
