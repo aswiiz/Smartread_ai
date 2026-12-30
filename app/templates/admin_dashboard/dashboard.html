@@ -1,0 +1,304 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Admin Dashboard — Smart Read AI</title>
+  <link rel="stylesheet" href="{% static 'css/style.css' %}?v=3">
+  <style>
+    .adm-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 18px; }
+    .adm-bar h1 { margin: 0; font-size: clamp(22px, 2.6vw, 30px); letter-spacing: -.8px; }
+    .adm-bar h1 span { color: var(--green); }
+    .adm-actions { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+    .btn { padding: 8px 14px; border-radius: 9px; border: 1.5px solid var(--line); background: #fff; color: var(--green-dark); font-size: 13px; font-weight: 700; cursor: pointer; }
+    .btn-primary { background: var(--green-dark); color: #fff; border-color: var(--green-dark); }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(155px, 1fr)); gap: 12px; margin-bottom: 18px; }
+    .kpi { padding: 13px 15px; border-radius: 12px; border: 1px solid #cce6d8; background: #fff; }
+    .kpi .k { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .4px; }
+    .kpi .v { font-size: 21px; font-weight: 800; color: #101c1a; margin-top: 4px; }
+    .adm-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-bottom: 16px; }
+    .card { border: 1.5px solid var(--line); border-radius: 14px; background: rgba(255,255,255,.92); overflow: hidden; }
+    .card-body { padding: 16px; font-size: 13px; }
+    .tbl { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    .tbl th, .tbl td { text-align: left; padding: 7px 8px; border-bottom: 1px solid #e4f1ea; }
+    .tbl th { color: #174d35; font-weight: 700; background: #f4fbf7; }
+    .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+    .ok { background: #e6f7ee; color: #066a37; }
+    .warn { background: #fef3c7; color: #92400e; }
+    .bad { background: #fee2e2; color: #991b1b; }
+    .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+    .filters select, .cfg-row input { padding: 6px 10px; border: 1.5px solid #cde2d4; border-radius: 8px; font-size: 13px; }
+    .cfg-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(16,28,26,.45); display: grid; place-items: center; z-index: 50; }
+    .modal-backdrop[hidden] { display: none; }
+    .modal { width: min(420px, 92%); background: #fff; border-radius: 14px; border: 1.5px solid var(--line); padding: 20px; }
+    @media (max-width: 900px) { .adm-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <div class="adm-bar">
+      <h1>Smart Read AI <span>Admin</span></h1>
+      <div class="adm-actions">
+        <span style="font-size:13px;color:#315343;">Signed in as <b>{{ admin_user }}</b></span>
+        <button type="button" id="refresh-btn" class="btn">Refresh</button>
+        <form method="post" action="/admin/logout/" style="margin:0;">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-primary">Sign Out</button>
+        </form>
+      </div>
+    </div>
+
+    <div id="adm-error" class="card" style="margin-bottom:16px;padding:14px;color:#991b1b;background:#fee2e2;" hidden></div>
+
+    <section class="kpi-grid" id="overview-kpis" aria-label="Application overview"></section>
+
+    <section class="adm-grid">
+      <article class="card">
+        <div class="panel-title"><h2>OCR Monitoring</h2></div>
+        <div class="card-body" id="ocr-panel">Loading...</div>
+      </article>
+
+      <article class="card">
+        <div class="panel-title"><h2>Gemini Monitoring</h2></div>
+        <div class="card-body" id="gemini-panel">Loading...</div>
+      </article>
+
+      <article class="card">
+        <div class="panel-title"><h2>Camera Monitoring (Read-Only)</h2></div>
+        <div class="card-body" id="camera-panel">Loading...</div>
+      </article>
+
+      <article class="card">
+        <div class="panel-title"><h2>Speech &amp; Reading Monitoring</h2></div>
+        <div class="card-body" id="speech-panel">Loading...</div>
+      </article>
+
+      <article class="card">
+        <div class="panel-title"><h2>System Health</h2></div>
+        <div class="card-body" id="health-panel">Loading...</div>
+      </article>
+
+      <article class="card">
+        <div class="panel-title"><h2>Admin Controls</h2></div>
+        <div class="card-body">
+          <div class="cfg-row">
+            <label>Default Token Quota:
+              <input id="cfg-quota" type="number" min="1000" max="100000000" step="1000">
+            </label>
+            <label>
+              <input id="cfg-verify" type="checkbox"> Optional Gemini Verification
+            </label>
+            <button type="button" id="cfg-save" class="btn btn-primary">Save Settings</button>
+          </div>
+          <p id="cfg-status" style="margin:10px 0 0;color:#315343;"></p>
+        </div>
+      </article>
+    </section>
+
+    <article class="card">
+      <div class="panel-title"><h2>Application Logs</h2></div>
+      <div class="card-body">
+        <div class="filters">
+          <select id="log-level" aria-label="Filter by level">
+            <option value="">All Levels</option>
+            <option value="error">Errors</option>
+            <option value="warning">Warnings</option>
+            <option value="info">Info</option>
+          </select>
+          <select id="log-category" aria-label="Filter by category">
+            <option value="">All Categories</option>
+            <option value="ocr">OCR</option>
+            <option value="gemini">Gemini</option>
+            <option value="camera">Camera</option>
+            <option value="tts">TTS</option>
+            <option value="reading">Reading</option>
+            <option value="system">System</option>
+          </select>
+          <select id="log-lang" aria-label="Filter by language">
+            <option value="">All Languages</option>
+            <option value="en">English</option>
+            <option value="ml">Malayalam</option>
+            <option value="hi">Hindi</option>
+          </select>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="tbl">
+            <thead><tr><th>Time</th><th>Category</th><th>Level</th><th>Lang</th><th>Provider</th><th>Event</th><th>Message</th></tr></thead>
+            <tbody id="logs-body"><tr><td colspan="7">Loading...</td></tr></tbody>
+          </table>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;margin-top:10px;">
+          <button type="button" id="log-prev" class="btn">Prev</button>
+          <span id="log-page-info">Page 1</span>
+          <button type="button" id="log-next" class="btn">Next</button>
+        </div>
+      </div>
+    </article>
+  </main>
+
+  <div id="confirm-modal" class="modal-backdrop" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+      <h3 id="confirm-title" style="margin-top:0;">Confirm Configuration Change</h3>
+      <p id="confirm-text" style="font-size:13px;color:#315343;"></p>
+      <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:16px;">
+        <button type="button" id="confirm-cancel" class="btn">Cancel</button>
+        <button type="button" id="confirm-ok" class="btn btn-primary">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const getCookie = (n) => {
+        const m = document.cookie.match(new RegExp(`(?:^|; )${n}=([^;]*)`));
+        return m ? decodeURIComponent(m[1]) : "";
+      };
+      const pill = (ok, yes = "Healthy", no = "Unavailable") =>
+        `<span class="pill ${ok ? "ok" : "bad"}">${ok ? yes : no}</span>`;
+      let logPage = 1;
+
+      async function loadOverview() {
+        const errBox = document.getElementById("adm-error");
+        try {
+          const res = await fetch("/admin/api/overview/", { credentials: "same-origin" });
+          const data = await res.json();
+          if (!res.ok || !data.ok) throw new Error(data.error || `HTTP ${res.status}`);
+          errBox.hidden = true;
+          const o = data.overview;
+          const kpis = [
+            ["Users", o.total_users],
+            ["Sessions", o.total_sessions],
+            ["Pages", o.total_pages],
+            ["OCR Requests", o.total_ocr_requests],
+            ["Gemini Requests", o.total_gemini_requests],
+            ["Prompt Tokens", o.total_prompt_tokens.toLocaleString()],
+            ["Completion Tokens", o.total_completion_tokens.toLocaleString()],
+            ["API Errors", o.total_api_errors],
+            ["Camera Errors", o.camera_errors],
+            ["TTS Errors", o.tts_errors],
+            ["Uptime", `${o.uptime_seconds}s`],
+          ];
+          document.getElementById("overview-kpis").innerHTML = kpis
+            .map(([k, v]) => `<div class="kpi"><div class="k">${k}</div><div class="v">${v}</div></div>`)
+            .join("");
+
+          const ocr = data.ocr;
+          const langRows = Object.entries(ocr.languages).map(([code, s]) =>
+            `<tr><td>${code.toUpperCase()}</td><td>${s.provider}</td><td>${s.requests}</td><td>${s.successful}</td><td>${s.failed}</td><td>${s.avg_latency_ms}ms</td><td>${s.avg_confidence ?? "—"}</td></tr>`
+          ).join("");
+          document.getElementById("ocr-panel").innerHTML = `
+            <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+              <span>Tesseract: ${pill(ocr.providers.tesseract.available)}</span>
+              <span>EasyOCR: ${pill(ocr.providers.easyocr.available)}</span>
+              <span>Gemini Vision: ${pill(ocr.providers.gemini_vision.available)}</span>
+              <span>Fallbacks: <b>${ocr.fallback_events}</b></span>
+              <span>Missing traineddata: <b>${ocr.providers.tesseract.missing_traineddata.join(", ") || "None"}</b></span>
+            </div>
+            <table class="tbl"><thead><tr><th>Lang</th><th>Provider</th><th>Req</th><th>OK</th><th>Fail</th><th>Avg ms</th><th>Conf</th></tr></thead><tbody>${langRows}</tbody></table>`;
+
+          const g = data.gemini;
+          document.getElementById("gemini-panel").innerHTML = `
+            <table class="tbl"><tbody>
+              <tr><th>Model</th><td>${g.configured_model}</td><th>Status</th><td>${g.connection_status}</td></tr>
+              <tr><th>Requests</th><td>${g.requests}</td><th>Cached</th><td>${g.cached_requests}</td></tr>
+              <tr><th>Prompt Tokens</th><td>${g.prompt_tokens.toLocaleString()}</td><th>Completion</th><td>${g.completion_tokens.toLocaleString()}</td></tr>
+              <tr><th>Total Tokens</th><td>${g.total_tokens.toLocaleString()}</td><th>Failed / Timeouts</th><td>${g.failed_requests} / ${g.timeout_counts}</td></tr>
+              <tr><th>Avg Latency</th><td>${g.avg_latency_ms}ms</td><th>Note</th><td>${g.disclaimer}</td></tr>
+            </tbody></table>`;
+
+          const c = data.camera;
+          document.getElementById("camera-panel").innerHTML = `
+            <table class="tbl"><tbody>
+              <tr><th>State</th><td>${c.state}</td><th>Connected</th><td>${pill(c.connected, "Yes", "No")}</td></tr>
+              <tr><th>Mode / Index</th><td>${c.mode} / #${c.index}</td><th>Resolution</th><td>${c.resolution}</td></tr>
+              <tr><th>Frame Failures</th><td>${c.frame_failures}</td><th>Busy Errors</th><td>${c.busy_errors}</td></tr>
+              <tr><th>Reconnects</th><td>${c.reconnect_count}</td><th>Last Frame</th><td>${c.last_frame_at ? new Date(c.last_frame_at * 1000).toLocaleTimeString() : "—"}</td></tr>
+            </tbody></table>`;
+
+          const sr = data.speech_and_reading;
+          document.getElementById("speech-panel").innerHTML = `
+            <table class="tbl"><tbody>
+              <tr><th>TTS Providers</th><td>${sr.tts_providers.join(", ")}</td><th>Default Lang</th><td>${sr.selected_language}</td></tr>
+              <tr><th>TTS Success / Fail</th><td>${sr.tts_success} / ${sr.tts_failed}</td><th>Avg Speech Time</th><td>${sr.avg_speech_ms}ms</td></tr>
+              <tr><th>Sessions</th><td>${sr.reading_sessions}</td><th>Duplicate Events</th><td>${sr.duplicate_page_events}</td></tr>
+              <tr><th>Transition Errors</th><td colspan="3">${sr.page_transition_errors}</td></tr>
+            </tbody></table>`;
+
+          const h = data.health;
+          document.getElementById("health-panel").innerHTML = `
+            <table class="tbl"><tbody>
+              <tr><th>Django</th><td>${pill(h.django === "ok")}</td><th>Database</th><td>${pill(h.database === "ok")}</td></tr>
+              <tr><th>Redis Configured</th><td>${h.redis_configured ? "Yes" : "No (In-Memory)"}</td><th>WebSockets</th><td>${h.websocket_connections}</td></tr>
+              <tr><th>Uptime</th><td colspan="3">${h.uptime_seconds}s</td></tr>
+            </tbody></table>`;
+
+          document.getElementById("cfg-quota").value = data.config.default_token_limit;
+          document.getElementById("cfg-verify").checked = Boolean(data.config.gemini_verification_enabled);
+        } catch (err) {
+          errBox.textContent = `Failed to load admin overview: ${err.message}`;
+          errBox.hidden = false;
+        }
+      }
+
+      async function loadLogs() {
+        const params = new URLSearchParams({
+          page: String(logPage),
+          level: document.getElementById("log-level").value,
+          category: document.getElementById("log-category").value,
+          language: document.getElementById("log-lang").value,
+        });
+        const res = await fetch(`/admin/api/logs/?${params}`, { credentials: "same-origin" });
+        const data = await res.json();
+        const tbody = document.getElementById("logs-body");
+        if (!data.ok || !data.items.length) {
+          tbody.innerHTML = `<tr><td colspan="7">No matching log events.</td></tr>`;
+          document.getElementById("log-page-info").textContent = "Page 1 of 1";
+          return;
+        }
+        tbody.innerHTML = data.items.map((e) =>
+          `<tr><td>${new Date(e.created_at).toLocaleString()}</td><td>${e.category}</td><td>${e.level}</td><td>${e.language || "—"}</td><td>${e.provider || "—"}</td><td>${e.event_type}</td><td>${e.message || "—"}</td></tr>`
+        ).join("");
+        document.getElementById("log-page-info").textContent = `Page ${data.page} of ${data.total_pages} (${data.total_items})`;
+      }
+
+      const modal = document.getElementById("confirm-modal");
+      document.getElementById("cfg-save").addEventListener("click", () => {
+        const q = document.getElementById("cfg-quota").value;
+        const v = document.getElementById("cfg-verify").checked;
+        document.getElementById("confirm-text").textContent = `Set Default Token Quota to ${q} and Optional Gemini Verification to ${v ? "Enabled" : "Disabled"}?`;
+        modal.hidden = false;
+      });
+      document.getElementById("confirm-cancel").addEventListener("click", () => { modal.hidden = true; });
+      document.getElementById("confirm-ok").addEventListener("click", async () => {
+        modal.hidden = true;
+        const res = await fetch("/admin/api/config/", {
+          method: "POST",
+          credentials: "same-origin",
+          headers: { "Content-Type": "application/json", "X-CSRFToken": getCookie("csrftoken") },
+          body: JSON.stringify({
+            default_token_limit: Number(document.getElementById("cfg-quota").value),
+            gemini_verification_enabled: document.getElementById("cfg-verify").checked,
+          }),
+        });
+        const data = await res.json();
+        document.getElementById("cfg-status").textContent = data.ok ? "Configuration saved." : (data.error || "Update failed.");
+        loadOverview();
+        loadLogs();
+      });
+
+      ["log-level", "log-category", "log-lang"].forEach((id) => {
+        document.getElementById(id).addEventListener("change", () => { logPage = 1; loadLogs(); });
+      });
+      document.getElementById("log-prev").addEventListener("click", () => { if (logPage > 1) { logPage--; loadLogs(); } });
+      document.getElementById("log-next").addEventListener("click", () => { logPage++; loadLogs(); });
+      document.getElementById("refresh-btn").addEventListener("click", () => { loadOverview(); loadLogs(); });
+
+      loadOverview();
+      loadLogs();
+    })();
+  </script>
+</body>
+</html>

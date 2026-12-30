@@ -1,0 +1,234 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5fbf7">
+  <title>Settings — Smart Read AI</title>
+  <link rel="stylesheet" href="{% static 'css/style.css' %}?v=3">
+  <style>
+    .settings-shell { max-width: 920px; margin: 0 auto; }
+    .settings-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin: 8px 0 20px; }
+    .settings-header h1 { margin: 0; font-size: clamp(24px, 3vw, 34px); letter-spacing: -1px; color: #101c1a; }
+    .settings-header h1 span { color: var(--green); }
+    .back-link { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 10px; border: 1.5px solid var(--line); background: #fff; color: var(--green-dark); font-size: 13px; font-weight: 700; text-decoration: none; }
+    .back-link:hover { background: var(--mint); }
+    .usage-card { border: 1.5px solid var(--line); border-radius: 17px; background: rgba(255,255,255,.88); box-shadow: 0 7px 20px rgba(0,91,51,.09); overflow: hidden; }
+    .usage-body { padding: 22px; }
+    .summary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 14px; margin-bottom: 20px; }
+    .metric-box { padding: 14px 16px; border-radius: 12px; background: #f8fcf9; border: 1px solid #d5ece0; }
+    .metric-label { font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .4px; margin-bottom: 6px; }
+    .metric-value { font-size: 22px; font-weight: 800; color: #101c1a; }
+    .progress-wrap { margin: 18px 0; }
+    .progress-top { display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 700; color: #143d2b; margin-bottom: 8px; }
+    .progress-track { width: 100%; height: 14px; border-radius: 999px; background: #e3f2ea; overflow: hidden; }
+    .progress-fill { height: 100%; border-radius: 999px; width: 0%; transition: width .25s ease; background: #079b50; }
+    .progress-fill.warning { background: #d97706; }
+    .progress-fill.critical { background: #dc2626; }
+    .status-pill { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+    .status-pill.normal { background: #e6f7ee; color: #066a37; }
+    .status-pill.warning { background: #fef3c7; color: #92400e; }
+    .status-pill.critical { background: #fee2e2; color: #991b1b; }
+    .breakdown-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 18px; }
+    .disclaimer { margin-top: 18px; padding: 12px 14px; border-radius: 10px; background: #edf6f0; border-left: 4px solid var(--green); font-size: 13px; color: #2b473a; line-height: 1.5; }
+    .skeleton { height: 18px; border-radius: 6px; background: linear-gradient(90deg, #e5efe9 25%, #f2f8f4 50%, #e5efe9 75%); background-size: 200% 100%; animation: shimmer 1.4s infinite; }
+    @keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+    .state-box { padding: 28px 18px; text-align: center; border-radius: 12px; background: #f8fcf9; border: 1px dashed #9dd6b8; color: #315343; }
+    .retry-btn { margin-top: 12px; padding: 9px 18px; border: 0; border-radius: 10px; background: var(--green-dark); color: #fff; font-size: 14px; font-weight: 700; cursor: pointer; }
+    .retry-btn:hover { background: var(--green-mid); }
+    @media (max-width: 680px) { .breakdown-grid { grid-template-columns: 1fr; } .usage-body { padding: 16px; } }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="Smart Read AI">
+        <span class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 48 48" role="img"><path d="M5 9c8-4 14-2 19 4v28C18 35 11 34 5 37V9Zm38 0c-8-4-14-2-19 4v28c6-6 13-7 19-4V9Z"/><path d="M24 13v28M15 18l4 3m14-3-4 3"/></svg>
+        </span>
+        <span>Smart Read <b>AI</b></span>
+      </a>
+      <div class="tagline">Read <i>•</i> Listen <i>•</i> Learn</div>
+      <a class="back-link" style="margin-left:auto;" href="/">← Back to Reader</a>
+    </header>
+
+    <section class="settings-shell">
+      <div class="settings-header">
+        <h1>User <span>Settings</span></h1>
+      </div>
+
+      <article class="usage-card" aria-labelledby="gemini-usage-heading">
+        <div class="panel-title">
+          <span class="panel-icon" aria-hidden="true">▤</span>
+          <h2 id="gemini-usage-heading">Gemini API Token Usage</h2>
+        </div>
+
+        <div class="usage-body">
+          <!-- Loading Skeleton -->
+          <div id="usage-loading" aria-busy="true" aria-label="Loading Gemini usage">
+            <div class="summary-grid">
+              <div class="metric-box"><div class="skeleton" style="width:60%;margin-bottom:8px;"></div><div class="skeleton" style="width:85%;height:26px;"></div></div>
+              <div class="metric-box"><div class="skeleton" style="width:60%;margin-bottom:8px;"></div><div class="skeleton" style="width:75%;height:26px;"></div></div>
+              <div class="metric-box"><div class="skeleton" style="width:60%;margin-bottom:8px;"></div><div class="skeleton" style="width:80%;height:26px;"></div></div>
+              <div class="metric-box"><div class="skeleton" style="width:60%;margin-bottom:8px;"></div><div class="skeleton" style="width:55%;height:26px;"></div></div>
+            </div>
+            <div class="skeleton" style="height:14px;width:100%;border-radius:999px;"></div>
+          </div>
+
+          <!-- Error State -->
+          <div id="usage-error" class="state-box" hidden>
+            <strong>Unable to load Gemini usage</strong>
+            <p id="usage-error-detail" style="margin:6px 0 0;font-size:13px;">Could not fetch usage data from the server.</p>
+            <button type="button" id="usage-retry" class="retry-btn">Retry</button>
+          </div>
+
+          <!-- Empty State -->
+          <div id="usage-empty" class="state-box" hidden>
+            <strong>No tracked Gemini API usage yet</strong>
+            <p style="margin:6px 0 0;font-size:13px;">Token usage will appear here after Smart Read AI processes pages with Gemini.</p>
+          </div>
+
+          <!-- Loaded Content -->
+          <div id="usage-content" hidden>
+            <div class="summary-grid">
+              <div class="metric-box">
+                <div class="metric-label">Tokens Used</div>
+                <div class="metric-value" id="val-used-ratio">0 / 0</div>
+              </div>
+              <div class="metric-box">
+                <div class="metric-label">Remaining Tokens</div>
+                <div class="metric-value" id="val-remaining">0</div>
+              </div>
+              <div class="metric-box">
+                <div class="metric-label">Total Token Limit</div>
+                <div class="metric-value" id="val-limit">0</div>
+              </div>
+              <div class="metric-box">
+                <div class="metric-label">Usage Percentage</div>
+                <div class="metric-value" id="val-pct">0%</div>
+              </div>
+              <div class="metric-box">
+                <div class="metric-label">Billing Period Reset Date</div>
+                <div class="metric-value" id="val-reset" style="font-size:16px;">Not exposed</div>
+              </div>
+            </div>
+
+            <div class="progress-wrap">
+              <div class="progress-top">
+                <span>Monthly Quota Utilization</span>
+                <span id="usage-state-pill" class="status-pill normal">Normal</span>
+              </div>
+              <div class="progress-track" role="progressbar" id="usage-progressbar" aria-label="Gemini token quota usage" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                <div class="progress-fill" id="usage-progress-fill"></div>
+              </div>
+            </div>
+
+            <div class="breakdown-grid" aria-label="Token breakdown">
+              <div class="metric-box">
+                <div class="metric-label">Prompt / Input Tokens</div>
+                <div class="metric-value" id="val-prompt">0</div>
+              </div>
+              <div class="metric-box">
+                <div class="metric-label">Completion / Output Tokens</div>
+                <div class="metric-value" id="val-completion">0</div>
+              </div>
+              <div class="metric-box">
+                <div class="metric-label">Total Tokens</div>
+                <div class="metric-value" id="val-total">0</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="disclaimer">
+            Estimated from tracked API calls. Gemini usageMetadata provides per-request token counts and does not expose a live account balance.
+          </div>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      const loadingEl = document.getElementById("usage-loading");
+      const errorEl = document.getElementById("usage-error");
+      const errorDetailEl = document.getElementById("usage-error-detail");
+      const emptyEl = document.getElementById("usage-empty");
+      const contentEl = document.getElementById("usage-content");
+      const retryBtn = document.getElementById("usage-retry");
+
+      const fmt = (n) => Number(n || 0).toLocaleString();
+
+      function showState(state) {
+        loadingEl.hidden = state !== "loading";
+        errorEl.hidden = state !== "error";
+        emptyEl.hidden = state !== "empty";
+        contentEl.hidden = state !== "content";
+      }
+
+      function renderUsage(data) {
+        const prompt = Number(data.promptTokensUsed || 0);
+        const completion = Number(data.completionTokensUsed || 0);
+        const total = Number(data.totalTokensUsed || 0);
+        const limit = Math.max(1, Number(data.tokenLimit || 100000));
+        const remaining = Number(data.remainingTokens ?? Math.max(0, limit - total));
+        const pct = Math.min(100, Math.round((total / limit) * 1000) / 10);
+
+        if (total === 0) {
+          showState("empty");
+          return;
+        }
+
+        document.getElementById("val-used-ratio").textContent = `${fmt(total)} / ${fmt(limit)}`;
+        document.getElementById("val-remaining").textContent = fmt(remaining);
+        document.getElementById("val-limit").textContent = fmt(limit);
+        document.getElementById("val-pct").textContent = `${pct}%`;
+        document.getElementById("val-reset").textContent = data.billingPeriodResetDate || "Not exposed";
+        document.getElementById("val-prompt").textContent = fmt(prompt);
+        document.getElementById("val-completion").textContent = fmt(completion);
+        document.getElementById("val-total").textContent = fmt(total);
+
+        const bar = document.getElementById("usage-progressbar");
+        const fill = document.getElementById("usage-progress-fill");
+        const pill = document.getElementById("usage-state-pill");
+        bar.setAttribute("aria-valuenow", String(Math.round(pct)));
+        fill.style.width = `${pct}%`;
+
+        fill.classList.remove("warning", "critical");
+        pill.classList.remove("normal", "warning", "critical");
+        if (pct > 95) {
+          fill.classList.add("critical");
+          pill.classList.add("critical");
+          pill.textContent = "Critical";
+        } else if (pct > 80) {
+          fill.classList.add("warning");
+          pill.classList.add("warning");
+          pill.textContent = "Warning";
+        } else {
+          pill.classList.add("normal");
+          pill.textContent = "Normal";
+        }
+        showState("content");
+      }
+
+      async function loadUsage() {
+        showState("loading");
+        try {
+          const res = await fetch("/api/usage", { credentials: "same-origin" });
+          const body = await res.json().catch(() => null);
+          if (!res.ok || !body?.success) {
+            throw new Error(body?.error?.message || `Request failed (HTTP ${res.status})`);
+          }
+          renderUsage(body);
+        } catch (err) {
+          errorDetailEl.textContent = err?.message || "Could not fetch usage data from the server.";
+          showState("error");
+        }
+      }
+
+      retryBtn.addEventListener("click", loadUsage);
+      loadUsage();
+    })();
+  </script>
+</body>
+</html>

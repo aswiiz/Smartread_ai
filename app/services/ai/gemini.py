@@ -13,6 +13,7 @@ import os
 import re
 import time
 import unicodedata
+import uuid
 
 log = logging.getLogger(__name__)
 _pool = concurrent.futures.ThreadPoolExecutor(max_workers=2)
@@ -49,13 +50,32 @@ def client():
     return genai.Client(api_key=os.environ["GEMINI_API_KEY"], http_options=types.HttpOptions(timeout=timeout))
 
 
+def _record_usage(request_id, operation, model, usage_metadata=None, *,
+                  cached=False, latency_ms=0.0, success=True, error_code=""):
+    try:
+        from app.reader import telemetry
+        telemetry.record_gemini_usage(
+            request_id=request_id,
+            operation=operation,
+            model=model,
+            usage_metadata=usage_metadata,
+            cached=cached,
+            latency_ms=latency_ms,
+            success=success,
+            error_code=error_code,
+        )
+    except Exception:
+        pass
+
+
 def request(text, language, model):
     from google.genai import types
     config = types.GenerateContentConfig(
         system_instruction=PROMPT.format(language=language), temperature=0,
         response_mime_type="application/json", max_output_tokens=4096)
     api = client()
-    return json.loads(api.models.generate_content(model=model, contents=text, config=config).text)
+    resp = api.models.generate_content(model=model, contents=text, config=config)
+    return json.loads(resp.text), getattr(resp, "usage_metadata", None)
 
 
 def request_region(jpeg_bytes, ocr_text, language, model):
@@ -68,7 +88,8 @@ def request_region(jpeg_bytes, ocr_text, language, model):
         types.Part.from_bytes(data=jpeg_bytes, mime_type="image/jpeg"),
         f"OCR text: {ocr_text}",
     ]
-    return json.loads(api.models.generate_content(model=model, contents=parts, config=config).text)
+    resp = api.models.generate_content(model=model, contents=parts, config=config)
+    return json.loads(resp.text), getattr(resp, "usage_metadata", None)
 
 
 def needed(text, confidence):
@@ -154,10 +175,14 @@ def _ask(fn, *args):
     retries = int(setting("GEMINI_MAX_RETRIES", "1"))
     for attempt in range(retries + 1):
         try:
-            answer = fn(*args)
+            raw = fn(*args)
+            if isinstance(raw, tuple) and len(raw) == 2:
+                answer, usage = raw
+            else:
+                answer, usage = raw, None
             if not isinstance(answer, dict):
                 raise ValueError("not a JSON object")
-            return answer
+            return answer, usage
         except Exception as exc:
             code = getattr(exc, "code", None)
             if attempt == retries or code in (400, 401, 403, 404, 429):
@@ -184,14 +209,30 @@ def improve(text, language, confidence=None):
     model = setting("GEMINI_MODEL", "gemini-3.5-flash-lite")
     key = hashlib.sha256(f"{model}\0{language}\0{text}".encode()).hexdigest()
     started = time.monotonic()
+    req_id = f"verify_{uuid.uuid4().hex}"
     try:
         answer = _cache.get(key)
+        was_cached = answer is not None
+        usage = None
         if answer is None:
-            answer = _pool.submit(_ask, request, text, language, model).result(
+            answer, usage = _pool.submit(_ask, request, text, language, model).result(
                 timeout=float(setting("GEMINI_WAIT", "10")))
         fixed, speech, applied, uncertain, warnings = apply(text, answer)
+        _record_usage(
+            req_id, "verify", model, usage,
+            cached=was_cached,
+            latency_ms=(time.monotonic() - started) * 1000,
+            success=True,
+        )
     except Exception as exc:
         log.warning("Gemini unavailable (%s); using OCR text", type(exc).__name__)
+        _record_usage(
+            req_id, "verify", model, None,
+            cached=False,
+            latency_ms=(time.monotonic() - started) * 1000,
+            success=False,
+            error_code=type(exc).__name__,
+        )
         result["ai"] = "unavailable"
         result["warnings"] = ["ai_unavailable"]
         return result
@@ -227,11 +268,21 @@ def verify_region(jpeg_bytes, ocr_text, language):
         return fallback
     model = setting("GEMINI_MODEL", "gemini-3.5-flash-lite")
     key = hashlib.sha256(model.encode() + b"\0" + jpeg_bytes + b"\0" + ocr_text.encode()).hexdigest()
+    started = time.monotonic()
+    req_id = f"region_{uuid.uuid4().hex}"
     try:
         answer = _region_cache.get(key)
+        was_cached = answer is not None
+        usage = None
         if answer is None:
-            answer = _pool.submit(_ask, request_region, jpeg_bytes, ocr_text, language, model).result(
+            answer, usage = _pool.submit(_ask, request_region, jpeg_bytes, ocr_text, language, model).result(
                 timeout=float(setting("GEMINI_WAIT", "10")))
+        _record_usage(
+            req_id, "region_verify", model, usage,
+            cached=was_cached,
+            latency_ms=(time.monotonic() - started) * 1000,
+            success=True,
+        )
         if setting("GEMINI_CACHE_ENABLED", "True").lower() == "true":
             if len(_region_cache) >= 100:
                 _region_cache.clear()
@@ -249,4 +300,11 @@ def verify_region(jpeg_bytes, ocr_text, language):
         }
     except Exception as exc:
         log.warning("Gemini region verification unavailable (%s)", type(exc).__name__)
+        _record_usage(
+            req_id, "region_verify", model, None,
+            cached=False,
+            latency_ms=(time.monotonic() - started) * 1000,
+            success=False,
+            error_code=type(exc).__name__,
+        )
         return {**fallback, "ai": "unavailable"}

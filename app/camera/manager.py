@@ -125,6 +125,10 @@ class CameraManager:
         self._frame, self._seq = None, 0
         self._mode = "usb"
         self.state, self.error, self.owner = "stopped", None, None
+        self.frame_failures = 0
+        self.busy_errors = 0
+        self.reconnect_count = 0
+        self.last_frame_at = None
 
     def _acquire_process_lock(self):
         """Stops a second server process from opening the same camera."""
@@ -145,15 +149,21 @@ class CameraManager:
     def start(self, owner):
         with self._lock:
             if self.owner not in (None, owner):
+                self.busy_errors += 1
                 raise CameraBusy("The camera is in use by another user.")
             if self._mode == "browser" and self.owner == owner:
                 return
             if self._thread and self._thread.is_alive():
                 if self._stop.is_set():
+                    self.busy_errors += 1
                     raise CameraBusy("The camera is still closing; try again shortly.")
                 return
             self._mode = "usb"
-            self._lockfile = self._acquire_process_lock()
+            try:
+                self._lockfile = self._acquire_process_lock()
+            except CameraBusy:
+                self.busy_errors += 1
+                raise
             self.owner, self.state, self.error = owner, "starting", None
             self._stop = threading.Event()
             self._thread = threading.Thread(target=self._run, args=(self._stop, self._lockfile), daemon=True)
@@ -172,6 +182,7 @@ class CameraManager:
                 self._mode = "browser"
             self.owner, self.state, self.error = owner, "connected", None
             self._frame, self._seq = frame, self._seq + 1
+            self.last_frame_at = time.time()
         if thread and thread.is_alive():
             thread.join(2.0)
             with self._lock:
@@ -235,6 +246,7 @@ class CameraManager:
                             if not stop.is_set():
                                 self._frame, self._seq = frame, self._seq + 1
                                 self.state, self.error = "connected", None
+                                self.last_frame_at = time.time()
                         stop.wait(0.01)
                         continue
                     failures += 1
@@ -248,6 +260,9 @@ class CameraManager:
                         cap.release()
                         cap = None
                     failures = 0
+                    with self._lock:
+                        self.frame_failures += 1
+                        self.reconnect_count += 1
                     self._set(stop, "reconnecting", str(exc))
                     stop.wait(self._retry)
         finally:
@@ -271,8 +286,19 @@ class CameraManager:
 
     def status(self):
         with self._lock:
-            return {"state": self.state, "connected": self.state == "connected",
-                    "error": self.error, "in_use": self.owner is not None, "mode": self._mode}
+            return {
+                "state": self.state,
+                "connected": self.state == "connected",
+                "error": self.error,
+                "in_use": self.owner is not None,
+                "mode": self._mode,
+                "index": self.index,
+                "resolution": f"{self.width}x{self.height}",
+                "frame_failures": self.frame_failures,
+                "busy_errors": self.busy_errors,
+                "reconnect_count": self.reconnect_count,
+                "last_frame_at": self.last_frame_at,
+            }
 
 
 _instance = None

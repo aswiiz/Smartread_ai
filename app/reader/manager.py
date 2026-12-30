@@ -13,7 +13,7 @@ from app.camera.manager import CameraBusy, get_camera
 from app.services.ai import gemini, voice_feedback
 from app.services.ocr import layout_analyzer
 from app.reading_sessions.models import ReadingSession
-from . import adapters, audio, fast, hub, local_ai, providers, speech
+from . import adapters, audio, fast, hub, local_ai, providers, speech, telemetry
 from .http import ReaderError
 from .models import AudioAsset
 
@@ -125,7 +125,16 @@ class Job:
         if settings.AUTO_LANGUAGE and settings.AI_MODE == "hybrid":
             language = self.call(local_ai.detect_language, image, language, timeout=settings.OCR_TIMEOUT + 5)
         ocr_timeout = max(settings.OCR_TIMEOUT, settings.AI_TIMEOUT) * max(1, len(settings.OCR_PROVIDERS)) + 5
-        result = self.call(adapters.extract_text, image, language, timeout=ocr_timeout)
+        t_ocr = time.monotonic()
+        try:
+            result = self.call(adapters.extract_text, image, language, timeout=ocr_timeout)
+        except Exception as exc:
+            telemetry.record_event(
+                "ocr", "ocr_failed", level="error", language=language,
+                message=f"OCR failed: {type(exc).__name__}",
+                latency_ms=(time.monotonic() - t_ocr) * 1000, success=False,
+            )
+            raise
         if not result.get("text") and settings.AUTO_LANGUAGE and settings.AI_MODE == "hybrid":
             for alt in [c for c in ("ml", "en", "hi") if c != language and c in settings.OCR_LANGUAGES]:
                 alt_res = self.call(adapters.extract_text, image, alt, timeout=ocr_timeout)
@@ -133,6 +142,15 @@ class Job:
                     result = alt_res
                     language = alt
                     break
+        telemetry.record_event(
+            "ocr", "ocr_completed", level="info",
+            language=result.get("language") or language,
+            provider=result.get("engine") or result.get("provider") or "",
+            latency_ms=(time.monotonic() - t_ocr) * 1000,
+            confidence=result.get("confidence"),
+            success=bool(result.get("text")),
+            metadata={"fallback_used": bool(result.get("fallback_used"))},
+        )
         self.gate()
         self.language = language
         if settings.AUTO_LANGUAGE and language and pref_lang != language:
@@ -167,18 +185,33 @@ class Job:
                                 pref.voices.get(language))
 
         parts = fast.speech_parts(text) or [text]
-        job = make(parts[0])
-        for number, _ in enumerate(parts):
-            data, kind, seconds, provider, voice = self.call(job.result, timeout=settings.TTS_TIMEOUT * 2)
-            if number + 1 < len(parts):
-                job = make(parts[number + 1])
-            self.gate()
-            with self.lock:
-                self.check()
-                url = audio.save(self.user_id, self.session_id, data, kind)
-                self.emit("audio_ready", audio_url=url, language=language, provider=provider,
-                          voice_id=voice, duration=round(seconds, 1))
-            self.sleep(seconds + 0.5)  # the browser does not report playback end
+        t_tts = time.monotonic()
+        try:
+            job = make(parts[0])
+            for number, _ in enumerate(parts):
+                data, kind, seconds, provider, voice = self.call(job.result, timeout=settings.TTS_TIMEOUT * 2)
+                if number + 1 < len(parts):
+                    job = make(parts[number + 1])
+                self.gate()
+                with self.lock:
+                    self.check()
+                    url = audio.save(self.user_id, self.session_id, data, kind)
+                    self.emit("audio_ready", audio_url=url, language=language, provider=provider,
+                              voice_id=voice, duration=round(seconds, 1))
+                self.sleep(seconds + 0.5)  # the browser does not report playback end
+            telemetry.record_event(
+                "tts", "tts_completed", level="info", language=language,
+                provider=provider, latency_ms=(time.monotonic() - t_tts) * 1000, success=True,
+            )
+        except Cancelled:
+            raise
+        except Exception as exc:
+            telemetry.record_event(
+                "tts", "tts_failed", level="error", language=language,
+                message=f"TTS failed: {type(exc).__name__}",
+                latency_ms=(time.monotonic() - t_tts) * 1000, success=False,
+            )
+            raise
 
     def verify(self, result, frame=None):
         """Run layout analysis and optional Gemini verification with strict preservation."""
@@ -215,7 +248,7 @@ class Job:
             "missing_text": False,
             "ai": "not_used",
         }
-        if gemini.enabled() and settings.AI_MODE != "mock":
+        if gemini.enabled() and telemetry.is_gemini_verification_enabled() and settings.AI_MODE != "mock":
             try:
                 checked = self.call(gemini.improve, text_for_ai, lang, conf, timeout=60)
             except Cancelled:
@@ -394,6 +427,8 @@ class Job:
             self.state("checking_duplicate")
             if not tracker.submit(frame, result["text"], self.session_id)["accepted"]:
                 self.emit("capture_status", status="duplicate")
+                telemetry.record_event("reading", "duplicate_page", level="info",
+                                       language=result.get("language") or "")
                 self.emit_feedback("duplicate", language=result.get("language"), cooldown=25)
                 continue
             result = self.verify(result, frame=frame)
@@ -440,35 +475,36 @@ class Job:
     def run(self):
         close_old_connections()
         final = "idle"
-        try:
-            if self.kind == "camera":
-                self.camera_loop()
-                final = "stopped"
-            elif self.kind == "image":
-                result = self.read_image(self.payload)
-                if result["text"]:
-                    self.next_page(result)
-                    self.speak(result["text"], result.get("language"))
-                else:
-                    self.emit("capture_status", status="no_text")
-            else:
-                self.speak(self.payload)
-            with self.lock:
-                self.check()
-                self.write_state(final)
-        except Cancelled:
-            pass
-        except Exception as exc:
+        with telemetry.user_context(self.user_id):
             try:
-                self.report(exc)
+                if self.kind == "camera":
+                    self.camera_loop()
+                    final = "stopped"
+                elif self.kind == "image":
+                    result = self.read_image(self.payload)
+                    if result["text"]:
+                        self.next_page(result)
+                        self.speak(result["text"], result.get("language"))
+                    else:
+                        self.emit("capture_status", status="no_text")
+                else:
+                    self.speak(self.payload)
+                with self.lock:
+                    self.check()
+                    self.write_state(final)
             except Cancelled:
                 pass
-        finally:
-            self.payload = None
-            with _lock:
-                if _jobs.get(self.user_id) is self:
-                    del _jobs[self.user_id]
-            close_old_connections()
+            except Exception as exc:
+                try:
+                    self.report(exc)
+                except Cancelled:
+                    pass
+            finally:
+                self.payload = None
+                with _lock:
+                    if _jobs.get(self.user_id) is self:
+                        del _jobs[self.user_id]
+                close_old_connections()
 
 
 def _running(user_id):

@@ -2,7 +2,7 @@ from django.contrib import admin
 from django.http import JsonResponse
 from django.urls import include, path
 from app.camera import views as camera
-from app.reader import pages, views as reader
+from app.reader import admin_views, pages, views as reader
 from app.reading_sessions import views as sessions
 
 
@@ -16,7 +16,14 @@ urlpatterns = [
     path("about/", pages.about, name="about"),
     path("faq/", pages.faq, name="faq"),
     path("settings/", pages.settings_page, name="settings"),
-    path("admin/", admin.site.urls),
+    path("admin", admin_views.dashboard, name="private_admin"),
+    path("admin/", admin_views.dashboard, name="private_admin_slash"),
+    path("admin/login/", admin_views.admin_login, name="private_admin_login"),
+    path("admin/logout/", admin_views.admin_logout, name="private_admin_logout"),
+    path("admin/api/overview/", admin_views.api_overview, name="private_admin_overview"),
+    path("admin/api/logs/", admin_views.api_logs, name="private_admin_logs"),
+    path("admin/api/config/", admin_views.api_config, name="private_admin_config"),
+    path("django-admin/", admin.site.urls),
     path("reader/", reader.workspace, name="workspace"),
     path("reader/upload/", pages.upload, name="upload"),
     path("reader/text/", pages.text, name="text"),
@@ -34,5 +41,7 @@ urlpatterns = [
     path("api/sessions/current/", sessions.current),
     path("api/preferences/", reader.preferences),
     path("api/voices/", reader.voices),
+    path("api/usage", reader.usage),
+    path("api/usage/", reader.usage),
     path("api/audio/<uuid:token>/", reader.audio),
 ]

@@ -5,14 +5,14 @@ import warnings
 import cv2
 import numpy as np
 from django.conf import settings
-from django.http import FileResponse
+from django.http import FileResponse, JsonResponse
 from django.shortcuts import render
 from django.utils import timezone
 from django.views.decorators.csrf import ensure_csrf_cookie
 from PIL import Image
 
 from app.accounts.models import get_active_user
-from . import audio as audio_store, manager, speech
+from . import audio as audio_store, manager, speech, telemetry
 from .http import ReaderError, api, fail, ok
 from .models import AudioAsset
 
@@ -99,6 +99,12 @@ def preferences(request):
 @api("GET")
 def voices(request):
     return ok({"voices": speech.catalogue()})
+
+
+@api("GET")
+def usage(request):
+    user = get_active_user(request)
+    return JsonResponse(telemetry.get_usage_summary(user))
 
 
 @api("GET")

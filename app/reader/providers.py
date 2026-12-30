@@ -1,5 +1,7 @@
 """Cloud OCR clients (plain HTTPS, no vendor SDKs). No Django imports."""
 import base64
+import time
+import uuid
 import requests
 
 PROMPT = ("Transcribe the printed text in this photo of a book page, in reading order. "
@@ -30,10 +32,33 @@ def gemini(key, model, b64, prompt, timeout):
     parts = [{"text": prompt}]
     if b64 is not None:
         parts.append({"inline_data": {"mime_type": "image/jpeg", "data": b64}})
-    j = _post(f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
-              {"x-goog-api-key": key},
-              {"contents": [{"parts": parts}]},
-              timeout)
+    started = time.monotonic()
+    req_id = f"cloud_{uuid.uuid4().hex}"
+    try:
+        j = _post(f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
+                  {"x-goog-api-key": key},
+                  {"contents": [{"parts": parts}]},
+                  timeout)
+    except Exception as exc:
+        try:
+            from app.reader import telemetry
+            telemetry.record_gemini_usage(
+                req_id, "ocr" if b64 is not None else "feedback", model, None,
+                latency_ms=(time.monotonic() - started) * 1000,
+                success=False, error_code=type(exc).__name__,
+            )
+        except Exception:
+            pass
+        raise
+    try:
+        from app.reader import telemetry
+        telemetry.record_gemini_usage(
+            req_id, "ocr" if b64 is not None else "feedback", model, j.get("usageMetadata"),
+            latency_ms=(time.monotonic() - started) * 1000,
+            success=True,
+        )
+    except Exception:
+        pass
     candidate = j["candidates"][0]
     if candidate.get("finishReason", "STOP") != "STOP":
         raise ProviderError(f"incomplete: {candidate['finishReason']}")

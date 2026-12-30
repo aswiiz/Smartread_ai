@@ -28,3 +28,4 @@ class UserPreference(models.Model):
     speed = models.FloatField(default=1.0, validators=[MinValueValidator(0.5), MaxValueValidator(2.0)])
     volume = models.FloatField(default=1.0, validators=[MinValueValidator(0.0), MaxValueValidator(1.0)])
     voices = models.JSONField(default=dict, blank=True)  # {language: voice_id}
+    token_limit = models.PositiveIntegerField(null=True, blank=True)
