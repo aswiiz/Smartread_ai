@@ -5,7 +5,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex,nofollow">
-  <title>Admin Sign In — Smart Read AI</title>
+  <title>Owner Sign In — Smart Read AI</title>
   <link rel="stylesheet" href="{% static 'css/style.css' %}?v=3">
   <style>
     .login-wrap { min-height: 100vh; display: grid; place-items: center; padding: 20px; }
@@ -21,12 +21,12 @@
 </head>
 <body>
   <main class="login-wrap">
-    <section class="login-card" aria-label="Administrator sign in">
+    <section class="login-card" aria-label="Owner sign in">
       <div class="panel-title">
         <span class="panel-icon" aria-hidden="true">◉</span>
-        <h2>Smart Read AI — Admin</h2>
+        <h2>Smart Read AI — Owner</h2>
       </div>
-      <form class="login-body" method="post" action="/admin/login/">
+      <form class="login-body" method="post" action="/owner/login/">
         {% csrf_token %}
         {% if error %}
           <div class="login-err" role="alert">{{ error }}</div>
