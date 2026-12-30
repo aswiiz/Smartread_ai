@@ -1,10 +1,17 @@
 from django.contrib import admin
+from django.http import JsonResponse
 from django.urls import include, path
 from app.camera import views as camera
 from app.reader import pages, views as reader
 from app.reading_sessions import views as sessions
 
+
+def healthz(_request):
+    return JsonResponse({"status": "ok"})
+
+
 urlpatterns = [
+    path("healthz/", healthz, name="healthz"),
     path("", pages.home, name="dashboard"),
     path("about/", pages.about, name="about"),
     path("faq/", pages.faq, name="faq"),

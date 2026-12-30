@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: smartread-ai
+    runtime: python
+    plan: free
+    buildCommand: ./build.sh
+    startCommand: daphne -b 0.0.0.0 -p $PORT project.asgi:application
+    healthCheckPath: /healthz/
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.11.11"
+      - key: DJANGO_DEBUG
+        value: "0"
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: AI_MODE
+        value: cloud
+      - key: KEEP_ALIVE_ENABLED
+        value: "1"
+      - key: KEEP_ALIVE_INTERVAL
+        value: "600"

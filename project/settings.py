@@ -1,5 +1,6 @@
 import os
 from pathlib import Path
+from urllib.parse import urlparse
 from django.core.exceptions import ImproperlyConfigured
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -27,10 +28,17 @@ if not SECRET_KEY:
         raise ImproperlyConfigured("Set DJANGO_SECRET_KEY (copy .env.example to .env).")
     SECRET_KEY = "dev-only-insecure-key"
 ALLOWED_HOSTS = env_list("DJANGO_ALLOWED_HOSTS", "127.0.0.1,localhost")
+_render_host = env("RENDER_EXTERNAL_HOSTNAME")
+if _render_host and _render_host not in ALLOWED_HOSTS:
+    ALLOWED_HOSTS.append(_render_host)
+
 CSRF_TRUSTED_ORIGINS = env_list(
     "DJANGO_CSRF_TRUSTED_ORIGINS",
     "https://qctf7xwd-8000.inc1.devtunnels.ms",
 )
+_render_url = env("RENDER_EXTERNAL_URL")
+if _render_url and _render_url not in CSRF_TRUSTED_ORIGINS:
+    CSRF_TRUSTED_ORIGINS.append(_render_url)
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 
 INSTALLED_APPS = [
@@ -42,6 +50,7 @@ INSTALLED_APPS = [
 ]
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
@@ -62,11 +71,22 @@ TEMPLATES = [{
         "app.reader.context.ai",
     ]},
 }]
+_database_url = env("DATABASE_URL")
 if env("DB_NAME"):
     DATABASES = {"default": {
         "ENGINE": "django.db.backends.postgresql", "NAME": env("DB_NAME"),
         "USER": env("DB_USER"), "PASSWORD": env("DB_PASSWORD"),
         "HOST": env("DB_HOST", "localhost"), "PORT": env("DB_PORT", "5432"),
+    }}
+elif _database_url:
+    _parsed_db = urlparse(_database_url)
+    DATABASES = {"default": {
+        "ENGINE": "django.db.backends.postgresql",
+        "NAME": _parsed_db.path.lstrip("/"),
+        "USER": _parsed_db.username or "",
+        "PASSWORD": _parsed_db.password or "",
+        "HOST": _parsed_db.hostname or "localhost",
+        "PORT": str(_parsed_db.port or 5432),
     }}
 else:
     DATABASES = {"default": {
@@ -143,3 +163,7 @@ TEXT_MAX_CHARS = 5000
 LOGGING = {"version": 1, "disable_existing_loggers": False,
            "handlers": {"console": {"class": "logging.StreamHandler"}},
            "root": {"handlers": ["console"], "level": "INFO"}}
+
+KEEP_ALIVE_ENABLED = env_bool("KEEP_ALIVE_ENABLED", bool(_render_url))
+KEEP_ALIVE_INTERVAL = max(60, int(env("KEEP_ALIVE_INTERVAL", "600")))
+KEEP_ALIVE_URL = env("KEEP_ALIVE_URL", f"{_render_url.rstrip('/')}/healthz/" if _render_url else "")
