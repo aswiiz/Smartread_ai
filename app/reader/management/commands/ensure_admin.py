@@ -17,6 +17,8 @@ class Command(BaseCommand):
     def handle(self, *args, reset_password=False, **options):
         User = get_user_model()
         password = os.environ.get("ADMIN_INITIAL_PASSWORD", "").strip()
+        force_env = os.environ.get("ADMIN_RESET_ON_DEPLOY", "").strip().lower() in ("1", "true", "yes")
+        do_reset = bool(reset_password or force_env)
         user = User.objects.filter(username="techadmin").first()
 
         if user is not None:
@@ -25,11 +27,11 @@ class Command(BaseCommand):
                 if not getattr(user, field):
                     setattr(user, field, True)
                     changed.append(field)
-            if reset_password or not user.has_usable_password():
+            if do_reset or not user.has_usable_password():
                 if password:
                     user.set_password(password)
                     changed.append("password")
-                elif reset_password:
+                elif do_reset:
                     self.stdout.write("ADMIN_INITIAL_PASSWORD is not set; cannot reset password.")
             if changed:
                 user.save(update_fields=changed)
