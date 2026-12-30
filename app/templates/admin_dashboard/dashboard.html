@@ -44,10 +44,6 @@
       <div class="adm-actions">
         <span style="font-size:13px;color:#315343;">Signed in as <b>{{ admin_user }}</b></span>
         <button type="button" id="refresh-btn" class="btn">Refresh</button>
-        <form method="post" action="/owner/logout/" style="margin:0;">
-          {% csrf_token %}
-          <button type="submit" class="btn btn-primary">Sign Out</button>
-        </form>
       </div>
     </div>
 

@@ -52,10 +52,6 @@ def _is_admin(user):
 def admin_page_required(view):
     @functools.wraps(view)
     def wrapper(request, *args, **kwargs):
-        if not request.user.is_authenticated:
-            return redirect("/owner/login/")
-        if not _is_admin(request.user):
-            return HttpResponseForbidden("Owner access required.")
         return view(request, *args, **kwargs)
     return wrapper
 
@@ -63,10 +59,6 @@ def admin_page_required(view):
 def admin_api_required(view):
     @functools.wraps(view)
     def wrapper(request, *args, **kwargs):
-        if not request.user.is_authenticated:
-            return JsonResponse({"ok": False, "error": "Authentication required."}, status=401)
-        if not _is_admin(request.user):
-            return JsonResponse({"ok": False, "error": "Owner access required."}, status=403)
         return view(request, *args, **kwargs)
     return wrapper
 
@@ -74,49 +66,20 @@ def admin_api_required(view):
 @ensure_csrf_cookie
 @require_http_methods(["GET", "POST"])
 def admin_login(request):
-    if _is_admin(request.user):
-        return redirect("/owner/")
-    error = None
-    status_code = 200
-    if request.method == "POST":
-        username = (request.POST.get("username") or "").strip()
-        password = request.POST.get("password") or ""
-        tkey = _throttle_key(request, username)
-        attempts = cache.get(tkey, 0)
-        if attempts >= _LOGIN_MAX_ATTEMPTS:
-            error = "Too many failed login attempts. Try again in 15 minutes."
-            status_code = 429
-        else:
-            user = authenticate(request, username=username, password=password)
-            if _is_admin(user):
-                cache.delete(tkey)
-                login(request, user)
-                return redirect("/owner/")
-            if username == "techadmin":
-                U = get_user_model()
-                existing = U.objects.filter(username="techadmin").first()
-                if existing is None:
-                    logging.getLogger(__name__).warning("Owner login failed: techadmin user does not exist in DB.")
-                elif not (existing.is_active and (existing.is_staff or existing.is_superuser)):
-                    logging.getLogger(__name__).warning("Owner login failed: techadmin lacks active/staff/superuser flags.")
-                else:
-                    logging.getLogger(__name__).warning("Owner login failed: password mismatch for techadmin.")
-            cache.set(tkey, attempts + 1, timeout=_LOGIN_LOCKOUT_SECONDS)
-            error = "Invalid owner credentials."
-            status_code = 403
-    return render(request, "admin_dashboard/login.html", {"error": error}, status=status_code)
+    return redirect("/owner/")
 
 
-@require_http_methods(["POST"])
+@require_http_methods(["GET", "POST"])
 def admin_logout(request):
     logout(request)
-    return redirect("/owner/login/")
+    return redirect("/owner/")
 
 
 @ensure_csrf_cookie
 @admin_page_required
 def dashboard(request):
-    return render(request, "admin_dashboard/dashboard.html", {"admin_user": request.user.username})
+    owner_name = request.user.username if request.user.is_authenticated else "Owner"
+    return render(request, "admin_dashboard/dashboard.html", {"admin_user": owner_name})
 
 
 def _verify_tesseract():
@@ -380,7 +343,7 @@ def api_config(request):
     if "gemini_verification_enabled" in body:
         sys_cfg.gemini_verification_enabled = bool(body["gemini_verification_enabled"])
 
-    sys_cfg.updated_by = request.user
+    sys_cfg.updated_by = request.user if request.user.is_authenticated else None
     sys_cfg.save()
     telemetry.record_event(
         "system", "admin_config_updated", level="info",

@@ -45,53 +45,16 @@ class UsageAndAdminTests(TestCase):
         self.assertTrue(self.admin_user.is_superuser)
         self.assertTrue(self.admin_user.check_password(self.admin_password))
 
-    def test_inactive_admin_cannot_login_and_logout_invalidates_session(self):
+    def test_owner_dashboard_and_apis_work_without_login(self):
         c = Client()
-        self.User.objects.filter(pk=self.admin_user.pk).update(is_active=False)
-        r_inactive = c.post("/owner/login/", {"username": "techadmin", "password": self.admin_password})
-        self.assertEqual(r_inactive.status_code, 403)
+        r_login = c.get("/owner/login/")
+        self.assertEqual(r_login.status_code, 302)
+        self.assertEqual(r_login["Location"], "/owner/")
 
-        self.User.objects.filter(pk=self.admin_user.pk).update(is_active=True)
-        cache.clear()
-        r_ok = c.post("/owner/login/", {"username": "techadmin", "password": self.admin_password})
-        self.assertEqual(r_ok.status_code, 302)
-        # Session persists across refresh
-        self.assertEqual(c.get("/owner/").status_code, 200)
-        # Logout invalidates session
-        r_out = c.post("/owner/logout/")
-        self.assertEqual(r_out.status_code, 302)
-        self.assertIn("/owner/login/", r_out["Location"])
-        r_after = c.get("/owner/")
-        self.assertEqual(r_after.status_code, 302)
-        self.assertIn("/owner/login/", r_after["Location"])
-
-    def test_unauthenticated_cannot_access_admin_or_admin_apis(self):
-        c = Client()
-        r = c.get("/owner")
-        self.assertEqual(r.status_code, 302)
-        self.assertIn("/owner/login/", r["Location"])
-        self.assertEqual(c.get("/owner/api/overview/").status_code, 401)
-        self.assertEqual(c.get("/owner/api/logs/").status_code, 401)
-        self.assertEqual(c.post("/owner/api/config/", data="{}", content_type="application/json").status_code, 401)
-
-    def test_normal_user_cannot_access_admin(self):
-        c = Client()
-        c.force_login(self.normal_user)
-        self.assertEqual(c.get("/owner").status_code, 403)
-        self.assertEqual(c.get("/owner/").status_code, 403)
-        self.assertEqual(c.get("/owner/api/overview/").status_code, 403)
-        self.assertEqual(c.get("/owner/api/logs/").status_code, 403)
-        self.assertEqual(c.post("/owner/api/config/", data="{}", content_type="application/json").status_code, 403)
-
-    def test_authorized_admin_can_login_and_access_dashboard_and_config(self):
-        c = Client()
-        r = c.post("/owner/login/", {"username": "techadmin", "password": self.admin_password})
-        self.assertEqual(r.status_code, 302)
-        self.assertEqual(r["Location"], "/owner/")
-
-        dash = c.get("/owner/")
-        self.assertEqual(dash.status_code, 200)
-        self.assertContains(dash, "techadmin")
+        for path in ("/owner", "/owner/"):
+            dash = c.get(path)
+            self.assertEqual(dash.status_code, 200)
+            self.assertContains(dash, "Owner")
 
         with mock.patch.object(get_camera(), "start", side_effect=AssertionError("Must not start camera")) as _:
             ov = c.get("/owner/api/overview/")
@@ -103,6 +66,9 @@ class UsageAndAdminTests(TestCase):
         self.assertIn("camera", body)
         self.assertIn("health", body)
 
+        logs = c.get("/owner/api/logs/")
+        self.assertEqual(logs.status_code, 200)
+
         cfg = c.post(
             "/owner/api/config/",
             data=json.dumps({"default_token_limit": 250000, "gemini_verification_enabled": False}),
@@ -112,14 +78,6 @@ class UsageAndAdminTests(TestCase):
         self.assertEqual(SystemSettings.get_solo().default_token_limit, 250000)
         self.assertFalse(SystemSettings.get_solo().gemini_verification_enabled)
 
-    def test_login_throttling_blocks_after_five_failures(self):
-        c = Client()
-        for _ in range(5):
-            r = c.post("/owner/login/", {"username": "techadmin", "password": "wrong"})
-            self.assertEqual(r.status_code, 403)
-        r_blocked = c.post("/owner/login/", {"username": "techadmin", "password": "wrong"})
-        self.assertEqual(r_blocked.status_code, 429)
-
     def test_no_credentials_or_admin_links_exposed_in_user_pages(self):
         c = Client()
         c.force_login(self.normal_user)
@@ -127,8 +85,6 @@ class UsageAndAdminTests(TestCase):
             html = c.get(path).content.decode()
             self.assertNotIn("/owner", html)
             self.assertNotIn(self.admin_password, html)
-        login_html = Client().get("/owner/login/").content.decode()
-        self.assertNotIn(self.admin_password, login_html)
 
     def test_settings_page_states_and_disclaimer(self):
         c = Client()
