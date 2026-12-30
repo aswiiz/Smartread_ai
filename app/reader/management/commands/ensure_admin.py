@@ -1,18 +1,46 @@
-"""Provision the initial techadmin superuser once from ADMIN_INITIAL_PASSWORD."""
+"""Provision and verify the techadmin superuser from ADMIN_INITIAL_PASSWORD."""
 import os
 from django.contrib.auth import get_user_model
 from django.core.management.base import BaseCommand
 
 
 class Command(BaseCommand):
-    help = "Create the techadmin account once if it does not exist and ADMIN_INITIAL_PASSWORD is set."
+    help = "Ensure the techadmin superuser exists with active/staff/superuser permissions."
 
-    def handle(self, *args, **options):
+    def add_arguments(self, parser):
+        parser.add_argument(
+            "--reset-password",
+            action="store_true",
+            help="Explicitly update techadmin password from ADMIN_INITIAL_PASSWORD (for one-time manual recovery).",
+        )
+
+    def handle(self, *args, reset_password=False, **options):
         User = get_user_model()
-        if User.objects.filter(username="techadmin").exists():
-            self.stdout.write("techadmin already exists; leaving password unchanged.")
-            return
         password = os.environ.get("ADMIN_INITIAL_PASSWORD", "").strip()
+        user = User.objects.filter(username="techadmin").first()
+
+        if user is not None:
+            changed = []
+            for field in ("is_active", "is_staff", "is_superuser"):
+                if not getattr(user, field):
+                    setattr(user, field, True)
+                    changed.append(field)
+            if reset_password or not user.has_usable_password():
+                if password:
+                    user.set_password(password)
+                    changed.append("password")
+                elif reset_password:
+                    self.stdout.write("ADMIN_INITIAL_PASSWORD is not set; cannot reset password.")
+            if changed:
+                user.save(update_fields=changed)
+                safe_fields = [f for f in changed if f != "password"]
+                if "password" in changed:
+                    safe_fields.append("password_updated")
+                self.stdout.write(f"Updated techadmin ({', '.join(safe_fields)}).")
+            else:
+                self.stdout.write("techadmin already exists with valid permissions; leaving password unchanged.")
+            return
+
         if not password:
             self.stdout.write("ADMIN_INITIAL_PASSWORD is not set; skipping techadmin creation.")
             return

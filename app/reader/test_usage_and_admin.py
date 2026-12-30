@@ -33,6 +33,38 @@ class UsageAndAdminTests(TestCase):
         self.assertTrue(self.admin_user.check_password(self.admin_password))
         self.assertFalse(self.admin_user.check_password("DifferentPassword!123"))
 
+    def test_ensure_admin_repairs_permissions_without_resetting_password(self):
+        self.User.objects.filter(pk=self.admin_user.pk).update(
+            is_active=False, is_staff=False, is_superuser=False
+        )
+        with mock.patch.dict(os.environ, {"ADMIN_INITIAL_PASSWORD": "DifferentPassword!123"}):
+            call_command("ensure_admin")
+        self.admin_user.refresh_from_db()
+        self.assertTrue(self.admin_user.is_active)
+        self.assertTrue(self.admin_user.is_staff)
+        self.assertTrue(self.admin_user.is_superuser)
+        self.assertTrue(self.admin_user.check_password(self.admin_password))
+
+    def test_inactive_admin_cannot_login_and_logout_invalidates_session(self):
+        c = Client()
+        self.User.objects.filter(pk=self.admin_user.pk).update(is_active=False)
+        r_inactive = c.post("/admin/login/", {"username": "techadmin", "password": self.admin_password})
+        self.assertEqual(r_inactive.status_code, 403)
+
+        self.User.objects.filter(pk=self.admin_user.pk).update(is_active=True)
+        cache.clear()
+        r_ok = c.post("/admin/login/", {"username": "techadmin", "password": self.admin_password})
+        self.assertEqual(r_ok.status_code, 302)
+        # Session persists across refresh
+        self.assertEqual(c.get("/admin/").status_code, 200)
+        # Logout invalidates session
+        r_out = c.post("/admin/logout/")
+        self.assertEqual(r_out.status_code, 302)
+        self.assertIn("/admin/login/", r_out["Location"])
+        r_after = c.get("/admin/")
+        self.assertEqual(r_after.status_code, 302)
+        self.assertIn("/admin/login/", r_after["Location"])
+
     def test_unauthenticated_cannot_access_admin_or_admin_apis(self):
         c = Client()
         r = c.get("/admin")
