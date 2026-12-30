@@ -9,6 +9,7 @@ from pathlib import Path
 
 from django.conf import settings
 from django.contrib.auth import authenticate, get_user_model, login, logout
+import logging
 from django.core.cache import cache
 from django.core.paginator import Paginator
 from django.db import connection
@@ -91,6 +92,15 @@ def admin_login(request):
                 cache.delete(tkey)
                 login(request, user)
                 return redirect("/admin/")
+            if username == "techadmin":
+                U = get_user_model()
+                existing = U.objects.filter(username="techadmin").first()
+                if existing is None:
+                    logging.getLogger(__name__).warning("Admin login failed: techadmin user does not exist in DB.")
+                elif not (existing.is_active and (existing.is_staff or existing.is_superuser)):
+                    logging.getLogger(__name__).warning("Admin login failed: techadmin lacks active/staff/superuser flags.")
+                else:
+                    logging.getLogger(__name__).warning("Admin login failed: password mismatch for techadmin.")
             cache.set(tkey, attempts + 1, timeout=_LOGIN_LOCKOUT_SECONDS)
             error = "Invalid administrator credentials."
             status_code = 403
