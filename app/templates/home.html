@@ -1,0 +1,67 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5fbf7">
+  <title>Smart Read AI</title>
+  <link rel="stylesheet" href="{% static 'css/style.css' %}?v=2">
+</head>
+<body>
+  <main class="page">
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="Smart Read AI">
+        <span class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 48 48" role="img"><path d="M5 9c8-4 14-2 19 4v28C18 35 11 34 5 37V9Zm38 0c-8-4-14-2-19 4v28c6-6 13-7 19-4V9Z"/><path d="M24 13v28M15 18l4 3m14-3-4 3"/></svg>
+        </span>
+        <span>Smart Read <b>AI</b></span>
+      </a>
+      <div class="tagline">Read <i>•</i> Listen <i>•</i> Learn</div>
+      <div class="access-mark" aria-hidden="true">◉</div>
+    </header>
+
+    <section class="intro">
+      <h1>Your <span>Reading</span> Assistant</h1>
+      <p>Place your book under the camera. Smart Read AI will recognize the text automatically.</p>
+    </section>
+
+    <section class="workspace" aria-label="Live reading workspace">
+      <article class="panel camera-panel">
+        <div class="panel-title"><span class="panel-icon camera-icon" aria-hidden="true">●</span><h2>Camera Feed</h2></div>
+        <div class="camera-viewport">
+          <img id="camera-feed" alt="Live USB camera feed">
+          <div class="camera-error" id="camera-error" hidden>
+            <strong>Camera feed unavailable</strong>
+            <span id="camera-error-detail">Check the USB camera and backend connection.</span>
+          </div>
+        </div>
+        <div class="camera-status"><span class="status-dot" id="camera-dot"></span><span id="camera-status">Connecting to camera</span></div>
+      </article>
+
+      <article class="panel text-panel">
+        <div class="panel-title">
+          <span class="panel-icon text-icon" aria-hidden="true">▤</span><h2>Recognized Text</h2>
+          <label for="language-select" style="margin-left:auto;font-size:0.85rem;font-weight:500;">
+            Lang:
+            <select id="language-select" aria-label="Reading language" style="margin-left:4px;padding:2px 6px;border-radius:4px;border:1px solid #cde2d4;background:#fff;color:#143d2b;">
+              <option value="ml">Malayalam</option>
+              <option value="en">English</option>
+              <option value="hi">Hindi</option>
+            </select>
+          </label>
+        </div>
+        <div class="text-viewport" id="recognized-text" aria-live="polite" aria-atomic="false"></div>
+        <button type="button" id="sound-button" hidden>&#128266; Tap to hear the voice</button>
+        <div class="text-status" id="text-status" aria-live="polite">Waiting for recognized text</div>
+      </article>
+    </section>
+
+    <footer class="footer">
+      <span class="footer-rule"></span><span class="footer-book" aria-hidden="true">▱</span><span class="footer-rule"></span>
+      <p>Smart Read AI <i>•</i> Automatic Reading Assistant</p>
+    </footer>
+  </main>
+  <script src="{% static 'js/app.js' %}?v=6"></script>
+</body>
+</html>

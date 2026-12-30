@@ -1,0 +1,11 @@
+.env
+*.sqlite3
+__pycache__/
+media/private_audio/
+.camera.lock
+models/
+.sarvam_usage.json
+check_*.mp3
+check_*.wav
+browser_profile/
+reader.log
