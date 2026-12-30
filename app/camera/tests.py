@@ -143,3 +143,17 @@ class CameraTests(unittest.TestCase):
         cam.start(1)
         self.assertTrue(wait_for(lambda: len(caps) > 1 and cam.status()["connected"], timeout=5))
         self.assertGreater(cam.get_frame()[0].mean(), 5)
+
+    def test_browser_push_frame_switches_mode_and_serves_frame(self):
+        cam = self.make(opened=False)
+        cam.start(1)
+        self.assertTrue(wait_for(lambda: cam.state == "reconnecting"))
+        frame = np.full((10, 10, 3), 200, np.uint8)
+        cam.push_frame(1, frame)
+        status = cam.status()
+        self.assertTrue(status["connected"])
+        self.assertEqual(status["mode"], "browser")
+        got, seq = cam.get_frame()
+        self.assertEqual(got.shape, (10, 10, 3))
+        self.assertGreater(seq, 0)
+        self.assertRaises(CameraBusy, cam.push_frame, 2, frame)

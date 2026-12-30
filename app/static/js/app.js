@@ -1,5 +1,6 @@
 (() => {
   const camera = document.getElementById("camera-feed");
+  const browserCamera = document.getElementById("browser-camera");
   const cameraError = document.getElementById("camera-error");
   const cameraErrorDetail = document.getElementById("camera-error-detail");
   const cameraStatus = document.getElementById("camera-status");
@@ -75,9 +76,107 @@
   }
 
   let streamNeedsReload = true;
+  let browserMode = false;
+  let browserStream = null;
+  let browserStarting = false;
+  let frameTimer = null;
+  let frameCanvas = null;
+
+  function stopBrowserCamera() {
+    browserMode = false;
+    if (frameTimer) {
+      clearTimeout(frameTimer);
+      frameTimer = null;
+    }
+    if (browserStream) {
+      browserStream.getTracks().forEach((t) => t.stop());
+      browserStream = null;
+    }
+    if (browserCamera) {
+      browserCamera.srcObject = null;
+      browserCamera.hidden = true;
+    }
+    camera.hidden = false;
+  }
+
+  async function pushBrowserFrame() {
+    if (!browserMode || !browserCamera || !browserStream) return;
+    if (browserCamera.readyState >= 2 && browserCamera.videoWidth > 0) {
+      if (!frameCanvas) frameCanvas = document.createElement("canvas");
+      const scale = Math.min(1, 1280 / browserCamera.videoWidth);
+      frameCanvas.width = Math.round(browserCamera.videoWidth * scale);
+      frameCanvas.height = Math.round(browserCamera.videoHeight * scale);
+      const ctx = frameCanvas.getContext("2d");
+      ctx.drawImage(browserCamera, 0, 0, frameCanvas.width, frameCanvas.height);
+      const blob = await new Promise((resolve) => frameCanvas.toBlob(resolve, "image/jpeg", 0.8));
+      if (blob && browserMode) {
+        const form = new FormData();
+        form.append("image", blob, "frame.jpg");
+        await fetch("/api/camera/frame/", {
+          method: "POST",
+          credentials: "same-origin",
+          headers: { "X-CSRFToken": getCookie("csrftoken") },
+          body: form,
+        }).catch(() => {});
+      }
+    }
+    if (browserMode) {
+      frameTimer = setTimeout(pushBrowserFrame, 450);
+    }
+  }
+
+  async function startBrowserCamera() {
+    if (browserMode || browserStarting) return true;
+    if (!navigator.mediaDevices?.getUserMedia || !browserCamera) {
+      setCameraError(true, "No server camera found, and browser camera is not supported here.");
+      cameraStatus.textContent = "Camera unavailable";
+      cameraDot.classList.add("offline");
+      return false;
+    }
+    browserStarting = true;
+    try {
+      browserStream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 }, height: { ideal: 720 } },
+        audio: false,
+      });
+      if (retryTimer) {
+        clearTimeout(retryTimer);
+        retryTimer = null;
+      }
+      browserMode = true;
+      camera.hidden = true;
+      camera.removeAttribute("src");
+      browserCamera.srcObject = browserStream;
+      browserCamera.hidden = false;
+      await browserCamera.play().catch(() => {});
+      setCameraError(false);
+      cameraStatus.textContent = "Browser camera connected";
+      cameraDot.classList.remove("offline");
+      pushBrowserFrame();
+      return true;
+    } catch (err) {
+      setCameraError(
+        true,
+        `No server camera found, and browser camera access failed (${err?.message || "permission denied"}).`,
+      );
+      cameraStatus.textContent = "Camera unavailable";
+      cameraDot.classList.add("offline");
+      return false;
+    } finally {
+      browserStarting = false;
+    }
+  }
 
   function applyCameraStatus(status) {
     if (!status) return;
+    if (browserMode || status.mode === "browser") {
+      if (browserMode) {
+        setCameraError(false);
+        cameraStatus.textContent = "Browser camera connected";
+        cameraDot.classList.remove("offline");
+      }
+      return;
+    }
     if (status.connected) {
       setCameraError(false);
       cameraStatus.textContent = "Camera connected";
@@ -88,6 +187,10 @@
       }
     } else if (status.state === "reconnecting") {
       streamNeedsReload = true;
+      if (status.error && /not found|busy|no frames/i.test(status.error)) {
+        startBrowserCamera();
+        return;
+      }
       setCameraError(true, status.error || "Camera disconnected. Reconnecting...");
       cameraStatus.textContent = "Camera disconnected — reconnecting...";
       cameraDot.classList.add("offline");
@@ -133,6 +236,7 @@
   // The backend owns the USB camera through OpenCV and serves this MJPEG stream.
   // No browser getUserMedia(), sample image, or placeholder OCR text is used.
   async function startCamera() {
+    if (browserMode) return;
     setCameraError(false);
     cameraStatus.textContent = "Connecting to camera";
     cameraDot.classList.remove("offline");
@@ -175,6 +279,7 @@
     cameraDot.classList.remove("offline");
   });
   camera.addEventListener("error", () => {
+    if (browserMode) return;
     setCameraError(true, "Camera stream failed to load from /camera/stream/.");
     cameraStatus.textContent = "Camera unavailable";
     cameraDot.classList.add("offline");
@@ -201,7 +306,7 @@
     textStatus.textContent = "Connected — waiting for recognized text";
     say("Smart Read is ready. Place your book under the camera.", 60000);
     startReading();
-    if (!camera.naturalWidth) startCamera();
+    if (!browserMode && !camera.naturalWidth) startCamera();
   });
   socket.addEventListener("message", (event) => {
     try {

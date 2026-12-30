@@ -24,6 +24,7 @@ urlpatterns = [
     path("api/camera/status/", camera.status),
     path("api/camera/start/", camera.start),
     path("api/camera/stop/", camera.stop),
+    path("api/camera/frame/", camera.push_frame),
     path("api/reader/start/", reader.start),
     path("api/reader/stop/", reader.stop),
     path("api/reader/pause/", reader.pause),

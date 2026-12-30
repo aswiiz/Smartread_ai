@@ -31,6 +31,7 @@
         <div class="panel-title"><span class="panel-icon camera-icon" aria-hidden="true">●</span><h2>Camera Feed</h2></div>
         <div class="camera-viewport">
           <img id="camera-feed" alt="Live USB camera feed">
+          <video id="browser-camera" autoplay playsinline muted hidden></video>
           <div class="camera-error" id="camera-error" hidden>
             <strong>Camera feed unavailable</strong>
             <span id="camera-error-detail">Check the USB camera and backend connection.</span>
@@ -62,6 +63,6 @@
       <p>Smart Read AI <i>•</i> Automatic Reading Assistant</p>
     </footer>
   </main>
-  <script src="{% static 'js/app.js' %}?v=6"></script>
+  <script src="{% static 'js/app.js' %}?v=7"></script>
 </body>
 </html>

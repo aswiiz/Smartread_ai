@@ -123,6 +123,7 @@ class CameraManager:
         self._lock = threading.RLock()
         self._thread = self._stop = self._lockfile = None
         self._frame, self._seq = None, 0
+        self._mode = "usb"
         self.state, self.error, self.owner = "stopped", None, None
 
     def _acquire_process_lock(self):
@@ -145,15 +146,39 @@ class CameraManager:
         with self._lock:
             if self.owner not in (None, owner):
                 raise CameraBusy("The camera is in use by another user.")
+            if self._mode == "browser" and self.owner == owner:
+                return
             if self._thread and self._thread.is_alive():
                 if self._stop.is_set():
                     raise CameraBusy("The camera is still closing; try again shortly.")
                 return
+            self._mode = "usb"
             self._lockfile = self._acquire_process_lock()
             self.owner, self.state, self.error = owner, "starting", None
             self._stop = threading.Event()
             self._thread = threading.Thread(target=self._run, args=(self._stop, self._lockfile), daemon=True)
             self._thread.start()
+
+    def push_frame(self, owner, frame):
+        """Accept a frame pushed from the browser's getUserMedia() webcam."""
+        thread = None
+        with self._lock:
+            if self.owner not in (None, owner):
+                raise CameraBusy("The camera is in use by another user.")
+            if self._mode != "browser":
+                if self._stop:
+                    self._stop.set()
+                thread = self._thread
+                self._mode = "browser"
+            self.owner, self.state, self.error = owner, "connected", None
+            self._frame, self._seq = frame, self._seq + 1
+        if thread and thread.is_alive():
+            thread.join(2.0)
+            with self._lock:
+                if not thread.is_alive():
+                    self._thread = None
+                    self._stop = None
+                    self._lockfile = None
 
     def stop(self, owner=None, timeout=3.0):
         """owner=None is for process shutdown only."""
@@ -163,6 +188,7 @@ class CameraManager:
             thread = self._thread
             if self._stop:
                 self._stop.set()
+            self._mode = "usb"
             self.owner, self.state, self._frame = None, "stopped", None
         if thread:
             thread.join(timeout)
@@ -246,7 +272,7 @@ class CameraManager:
     def status(self):
         with self._lock:
             return {"state": self.state, "connected": self.state == "connected",
-                    "error": self.error, "in_use": self.owner is not None}
+                    "error": self.error, "in_use": self.owner is not None, "mode": self._mode}
 
 
 _instance = None

@@ -1,5 +1,6 @@
 import asyncio
 import cv2
+import numpy as np
 from django.conf import settings
 from django.http import StreamingHttpResponse
 
@@ -40,6 +41,26 @@ def stop(request):
     manager.stop(user)
     camera.stop(user.id)
     _notify(user)
+    return ok(camera.status())
+
+
+@api("POST")
+def push_frame(request):
+    user = get_active_user(request)
+    file = request.FILES.get("image") or request.FILES.get("frame")
+    if not file:
+        return fail("missing_file", "Send the frame in the 'image' field.")
+    if file.size > settings.UPLOAD_MAX_BYTES:
+        return fail("file_too_large", "Frame is too large.", 413)
+    raw = file.read()
+    frame = cv2.imdecode(np.frombuffer(raw, np.uint8), cv2.IMREAD_COLOR)
+    if frame is None:
+        return fail("unsupported_type", "Could not decode camera frame.", 415)
+    camera = get_camera()
+    try:
+        camera.push_frame(user.id, frame)
+    except CameraBusy as exc:
+        return fail("camera_busy", str(exc), 409)
     return ok(camera.status())
 
 
