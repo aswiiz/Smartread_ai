@@ -167,6 +167,17 @@
     }
   }
 
+  const isLocalHost = ["localhost", "127.0.0.1", "::1"].includes(location.hostname);
+  let pollTimer = null;
+
+  function schedulePoll(delayMs = 2000) {
+    if (pollTimer || browserMode) return;
+    pollTimer = setTimeout(() => {
+      pollTimer = null;
+      pollCameraStatus();
+    }, delayMs);
+  }
+
   function applyCameraStatus(status) {
     if (!status) return;
     if (browserMode || status.mode === "browser") {
@@ -187,18 +198,20 @@
       }
     } else if (status.state === "reconnecting") {
       streamNeedsReload = true;
-      if (status.error && /not found|busy|no frames/i.test(status.error)) {
+      if (!isLocalHost && status.error && /not found|busy|no frames/i.test(status.error)) {
         startBrowserCamera();
         return;
       }
       setCameraError(true, status.error || "Camera disconnected. Reconnecting...");
       cameraStatus.textContent = "Camera disconnected — reconnecting...";
       cameraDot.classList.add("offline");
+      schedulePoll(2000);
     } else if (status.state === "starting") {
       streamNeedsReload = true;
       setCameraError(false);
       cameraStatus.textContent = "Waiting for camera...";
       cameraDot.classList.remove("offline");
+      schedulePoll(1000);
     } else {
       streamNeedsReload = true;
       setCameraError(true, "Camera is stopped.");
@@ -225,7 +238,7 @@
       if (body.ok) {
         applyCameraStatus(body.data);
         if (!body.data.connected) {
-          setTimeout(pollCameraStatus, 2000);
+          schedulePoll(2000);
         }
       }
     } catch {
