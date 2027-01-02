@@ -1,6 +1,7 @@
 (() => {
   const camera = document.getElementById("camera-feed");
   const browserCamera = document.getElementById("browser-camera");
+  const browserCameraSelect = document.getElementById("browser-camera-select");
   const cameraError = document.getElementById("camera-error");
   const cameraErrorDetail = document.getElementById("camera-error-detail");
   const cameraStatus = document.getElementById("camera-status");
@@ -125,8 +126,35 @@
     }
   }
 
-  async function startBrowserCamera() {
-    if (browserMode || browserStarting) return true;
+  async function populateBrowserCameras(activeTrack) {
+    if (!browserCameraSelect || !navigator.mediaDevices?.enumerateDevices) return;
+    const devices = await navigator.mediaDevices.enumerateDevices().catch(() => []);
+    const cameras = devices.filter((d) => d.kind === "videoinput");
+    if (cameras.length < 2) {
+      browserCameraSelect.hidden = true;
+      return;
+    }
+    const activeId = activeTrack?.getSettings?.().deviceId || "";
+    browserCameraSelect.innerHTML = "";
+    cameras.forEach((cam, idx) => {
+      const opt = document.createElement("option");
+      opt.value = cam.deviceId;
+      opt.textContent = cam.label || `Camera ${idx + 1}`;
+      if (cam.deviceId === activeId) opt.selected = true;
+      browserCameraSelect.appendChild(opt);
+    });
+    browserCameraSelect.hidden = false;
+  }
+
+  if (browserCameraSelect) {
+    browserCameraSelect.addEventListener("change", () => {
+      if (browserCameraSelect.value) startBrowserCamera(browserCameraSelect.value);
+    });
+  }
+
+  async function startBrowserCamera(deviceId = "") {
+    if (!deviceId && (browserMode || browserStarting)) return true;
+    if (browserStarting) return false;
     if (!navigator.mediaDevices?.getUserMedia || !browserCamera) {
       setCameraError(true, "No server camera found, and browser camera is not supported here.");
       cameraStatus.textContent = "Camera unavailable";
@@ -135,8 +163,19 @@
     }
     browserStarting = true;
     try {
+      if (browserStream) {
+        browserStream.getTracks().forEach((t) => t.stop());
+        browserStream = null;
+      }
+      if (frameTimer) {
+        clearTimeout(frameTimer);
+        frameTimer = null;
+      }
+      const videoConstraint = deviceId
+        ? { deviceId: { exact: deviceId }, width: { ideal: 1280 }, height: { ideal: 720 } }
+        : { facingMode: { ideal: "environment" }, width: { ideal: 1280 }, height: { ideal: 720 } };
       browserStream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 }, height: { ideal: 720 } },
+        video: videoConstraint,
         audio: false,
       });
       if (retryTimer) {
@@ -152,6 +191,7 @@
       setCameraError(false);
       cameraStatus.textContent = "Browser camera connected";
       cameraDot.classList.remove("offline");
+      await populateBrowserCameras(browserStream.getVideoTracks()[0]);
       pushBrowserFrame();
       return true;
     } catch (err) {
@@ -167,7 +207,7 @@
     }
   }
 
-  const isLocalHost = ["localhost", "127.0.0.1", "::1"].includes(location.hostname);
+  const isLocalHost = ["localhost", "127.0.0.1", "::1"].includes(location.hostname) || location.hostname.endsWith(".devtunnels.ms");
   let pollTimer = null;
 
   function schedulePoll(delayMs = 2000) {
