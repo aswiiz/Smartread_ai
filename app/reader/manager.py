@@ -198,7 +198,9 @@ class Job:
                     url = audio.save(self.user_id, self.session_id, data, kind)
                     self.emit("audio_ready", audio_url=url, language=language, provider=provider,
                               voice_id=voice, duration=round(seconds, 1))
-                self.sleep(seconds + 0.5)  # the browser does not report playback end
+                # The browser queues audio, so send the next part shortly before this one ends.
+                self._playing_until = max(time.monotonic(), getattr(self, "_playing_until", 0)) + seconds
+                self.sleep(max(0, self._playing_until - time.monotonic() - 2))
             telemetry.record_event(
                 "tts", "tts_completed", level="info", language=language,
                 provider=provider, latency_ms=(time.monotonic() - t_tts) * 1000, success=True,

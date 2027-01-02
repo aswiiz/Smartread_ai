@@ -26,6 +26,13 @@
     });
   }
   soundButton.addEventListener("click", playAudio);
+  const audioQueue = [];
+  function playNext() {
+    if (!audioQueue.length) return;
+    player.src = audioQueue.shift();
+    playAudio();
+  }
+  player.addEventListener("ended", playNext);
 
   // Spoken guidance for a blind reader. Uses the voices built into Windows, so it works offline.
   const synth = window.speechSynthesis;
@@ -104,7 +111,7 @@
     if (!browserMode || !browserCamera || !browserStream) return;
     if (browserCamera.readyState >= 2 && browserCamera.videoWidth > 0) {
       if (!frameCanvas) frameCanvas = document.createElement("canvas");
-      const scale = Math.min(1, 1280 / browserCamera.videoWidth);
+      const scale = Math.min(1, 1600 / browserCamera.videoWidth);
       frameCanvas.width = Math.round(browserCamera.videoWidth * scale);
       frameCanvas.height = Math.round(browserCamera.videoHeight * scale);
       const ctx = frameCanvas.getContext("2d");
@@ -172,8 +179,8 @@
         frameTimer = null;
       }
       const videoConstraint = deviceId
-        ? { deviceId: { exact: deviceId }, width: { ideal: 1280 }, height: { ideal: 720 } }
-        : { facingMode: { ideal: "environment" }, width: { ideal: 1280 }, height: { ideal: 720 } };
+        ? { deviceId: { exact: deviceId }, width: { ideal: 1920 }, height: { ideal: 1080 } }
+        : { facingMode: { ideal: "environment" }, width: { ideal: 1920 }, height: { ideal: 1080 } };
       browserStream = await navigator.mediaDevices.getUserMedia({
         video: videoConstraint,
         audio: false,
@@ -191,6 +198,15 @@
       setCameraError(false);
       cameraStatus.textContent = "Browser camera connected";
       cameraDot.classList.remove("offline");
+      if (!deviceId) {
+        const found = (await navigator.mediaDevices.enumerateDevices()).filter((d) => d.kind === "videoinput");
+        const external = found.find((d) => /usb|iriun|external|document|logitech/i.test(d.label))
+          || (found.length > 1 && found.find((d) => !/integrated|built-?in|facetime|front/i.test(d.label)));
+        if (external && external.deviceId !== browserStream.getVideoTracks()[0].getSettings().deviceId) {
+          browserStarting = false;
+          return startBrowserCamera(external.deviceId);
+        }
+      }
       await populateBrowserCameras(browserStream.getVideoTracks()[0]);
       pushBrowserFrame();
       return true;
@@ -209,6 +225,11 @@
 
   const isLocalHost = ["localhost", "127.0.0.1", "::1"].includes(location.hostname) || location.hostname.endsWith(".devtunnels.ms");
   let pollTimer = null;
+
+  // Plugging the USB camera in later switches to it.
+  navigator.mediaDevices?.addEventListener?.("devicechange", () => {
+    if (!isLocalHost) { browserMode = false; startBrowserCamera(); }
+  });
 
   function schedulePoll(delayMs = 2000) {
     if (pollTimer || browserMode) return;
@@ -294,6 +315,7 @@
     cameraStatus.textContent = "Connecting to camera";
     cameraDot.classList.remove("offline");
 
+    if (!isLocalHost) return startBrowserCamera(); // a hosted server has no camera
     try {
       const res = await fetch("/api/camera/start/", {
         method: "POST",
@@ -367,11 +389,12 @@
       if (message.session_id) currentSessionId = message.session_id;
       const kind = message.event || message.type;
       if (typeof message.data?.volume === "number") volume = message.data.volume;
-      if (message.data?.state === "stopped") player.pause();
+      if (["stopped", "paused"].includes(message.data?.state)) { audioQueue.length = 0; player.pause(); }
       if (kind === "audio_ready" && message.data?.audio_url) {
         synth?.cancel();
-        player.src = message.data.audio_url;
-        playAudio();
+        audioQueue.push(message.data.audio_url);
+        new Audio(message.data.audio_url).preload = "auto";
+        if (player.paused || player.ended) playNext();
       } else if (kind === "voice_feedback" && message.data) {
         const fb = message.data;
         if (fb.kind === "page_finished" && fb.message) {

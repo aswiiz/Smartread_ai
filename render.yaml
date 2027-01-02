@@ -1,14 +1,10 @@
 services:
   - type: web
     name: smartread-ai
-    runtime: python
+    runtime: docker
     plan: free
-    buildCommand: ./build.sh
-    startCommand: python manage.py migrate --noinput && python manage.py ensure_admin && daphne -b 0.0.0.0 -p $PORT project.asgi:application
     healthCheckPath: /healthz/
     envVars:
-      - key: PYTHON_VERSION
-        value: "3.11.11"
       - key: DJANGO_DEBUG
         value: "0"
       - key: DJANGO_SECRET_KEY
@@ -16,8 +12,22 @@ services:
       - key: ADMIN_INITIAL_PASSWORD
         sync: false
       - key: AI_MODE
-        value: cloud
+        value: hybrid
       - key: KEEP_ALIVE_ENABLED
         value: "1"
       - key: KEEP_ALIVE_INTERVAL
         value: "600"
+      - key: EASYOCR_ENABLED
+        value: "0"
+      - key: CLOUD_OCR_ENABLED
+        value: "1"
+      - key: OCR_CONFIDENCE_THRESHOLD
+        value: "0.55"
+      - key: GEMINI_ENABLED
+        value: "True"
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: HF_TOKEN
+        sync: false
