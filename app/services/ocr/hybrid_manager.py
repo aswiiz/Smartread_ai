@@ -213,18 +213,11 @@ class HybridOCRManager:
         """Reject empty, symbol-only, or short fragment garbage (e.g., '(a) (C) Bs 9:1')."""
         if not text or not text.strip():
             return False
-        if language == "ml":
-            chars = [c for c in text if "\u0d00" <= c <= "\u0d7f"]
-            return len(chars) >= 12
-        if language == "hi":
-            chars = [c for c in text if "\u0900" <= c <= "\u097f"]
-            return len(chars) >= 12
-        # English: require at least 15 ASCII letters and 3+ words of length >= 2
-        letters = [c for c in text if c.isascii() and c.isalpha()]
-        if len(letters) < 15:
-            return False
-        words = [w for w in text.split() if sum(c.isascii() and c.isalpha() for c in w) >= 2]
-        return len(words) >= 3
+        # Only reject obvious rubbish: a short heading or a nearly empty page is real text.
+        if language in ("ml", "hi"):
+            low, high = ("\u0d00", "\u0d7f") if language == "ml" else ("\u0900", "\u097f")
+            return sum(low <= c <= high for c in text) >= 3
+        return any(sum(c.isascii() and c.isalpha() for c in w) >= 3 for w in text.split())
 
     def extract_text(self, image, language="en"):
         diagnostics = []
